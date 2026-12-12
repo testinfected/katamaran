@@ -3,7 +3,7 @@ type: Process
 title: Definition of done
 description: "What every step of a spec's tasks.md must meet before it is done: a common list for every step, plus additions for the API, the controller and end-to-end tests. Scaffold, to refine before implementation starts."
 tags: [conventions, process, quality, sdd]
-generated: { by: agent/claude, at: "2026-12-12T03:24:14Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:49:48Z" }
 status: draft
 ---
 
@@ -55,6 +55,8 @@ first implementation step. Items marked *to decide* need a choice first.
 
 ## End to end
 
-- A user-visible behaviour has an end-to-end test that runs on a dedicated
-  Kind cluster, never on a real cluster.
+- A user-visible behaviour has an acceptance test: a Gherkin fixture run by
+  Godog on a dedicated Kind cluster, never on a real cluster
+  ([ADR-0006](../decisions/0006-test-levels-and-acceptance-harness.md)).
+- Controllers and webhooks have integration tests with envtest.
 - *To decide:* which Kubernetes versions are supported and tested.

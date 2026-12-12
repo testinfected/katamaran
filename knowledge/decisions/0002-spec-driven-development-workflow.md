@@ -1,9 +1,9 @@
 ---
 type: Decision
 title: "ADR-0002: Spec-driven development workflow"
-description: "Work is specified per feature under specs/NNNN-slug/ with spec.md (stories), plan.md (design), human-readable example fixtures and tasks.md, kept up to date as the feature evolves, each phase and step one commit reviewed by a person."
+description: "Work is specified per feature under specs/NNNN-slug/ with spec.md (stories), plan.md (design), Gherkin example fixtures run as acceptance tests, and tasks.md, kept up to date as the feature evolves, each phase and step one commit reviewed by a person."
 tags: [adr, process, specs, sdd, workflow]
-generated: { by: agent/claude, at: "2026-12-12T03:36:16Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:49:48Z" }
 status: draft
 ---
 
@@ -39,13 +39,13 @@ specs/
   roadmap.md                   # milestones in order, with status and target
   milestones/
     m1-first-application.md    # goal, scope, specs, release points
-  templates/                   # spec.md, plan.md, fixture.md, tasks.md, milestone.md
+  templates/                   # spec.md, plan.md, fixture.feature, tasks.md, milestone.md
   0001-application-components/
     spec.md                    # why + user stories + acceptance criteria
     plan.md                    # how: API, reconciliation, resources; links ADRs
     fixtures/
-      deploy-components.md     # one file per rule/story, examples as tables
-      report-status.md
+      deploy-components.feature # one file per rule/story, one scenario per example
+      report-status.feature
     tasks.md                   # ordered decomposition, synced one-way
 ```
 
@@ -97,23 +97,23 @@ A **milestone** is a release that groups several specs.
 - **Acceptance criteria:** each criterion points to a fixture.
 - **Out of scope and open questions.**
 
-### `fixtures/*.md`
+### `fixtures/*.feature`
 
-Specification by example: Given/When/Then with Markdown tables, readable by a
-person and parseable by a test runner. For example:
+Specification by example, in Gherkin: scenarios with Given/When/Then steps,
+data tables and doc strings, readable by a person and run as the acceptance
+tests ([ADR-0006](0006-test-levels-and-acceptance-harness.md)). For example:
 
-```markdown
-## A component of an Application becomes a Deployment
+```gherkin
+Feature: Deploy components
 
-Given the Application `shop` in namespace `demo` with the components:
-| Component | Type       | Image          | Replicas |
-| web       | webservice | nginx:1.27     | 2        |
-
-When the Application is reconciled
-
-Then the namespace `demo` contains the Deployments:
-| Name | Image      | Replicas | Owner            |
-| web  | nginx:1.27 | 2        | Application/shop |
+  Scenario: A component of an Application becomes a Deployment
+    Given the Application "shop" in namespace "demo" with the components:
+      | component | type       | image      | replicas |
+      | web       | webservice | nginx:1.27 | 2        |
+    When the Application is reconciled
+    Then the namespace "demo" contains the Deployments:
+      | name | image      | replicas | owner            |
+      | web  | nginx:1.27 | 2        | Application/shop |
 ```
 
 ### `plan.md`
@@ -243,16 +243,12 @@ from `draft` to `stable`, and open questions are answered.
 
 ## Open questions
 
-1. **Executable fixtures:** should the fixtures be parsed and run by the
-   test suite, so they serve as living documentation, or are they reference
-   material that tests are written from by hand? If they're executable,
-   Markdown tables or Gherkin `.feature` files?
-2. **Tracker:** do we sync steps to a tracker at all, and which one? If so,
+1. **Tracker:** do we sync steps to a tracker at all, and which one? If so,
    one card per spec with its steps as a checklist, or one card per step?
-3. **Numbering:** should a spec be numbered when it's created, or only once
+2. **Numbering:** should a spec be numbered when it's created, or only once
    its first phase is committed, so ideas still in triage don't take up
    numbers?
-4. **Definition of done:** which of the proposals in the
+3. **Definition of done:** which of the proposals in the
    [definition of done](../conventions/definition-of-done.md) do we keep, and
    what do we decide for the items marked *to decide*? This must be answered
    before the first implementation step.

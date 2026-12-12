@@ -23,7 +23,7 @@ Links to the concepts and ADRs in `knowledge/` that constrain the feature.
 
 | Criterion | Fixture |
 | --- | --- |
-| … | `fixtures/….md` |
+| … | `fixtures/….feature` |
 
 ## Out of scope
 

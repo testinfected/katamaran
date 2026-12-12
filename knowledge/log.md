@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+* **Update** [2026-12-12T04:49:48Z]: Updated concept `conventions/definition-of-done.md`. — Acceptance tests as Godog fixtures on Kind, integration tests with envtest.
+* **Update** [2026-12-12T04:49:48Z]: Updated concept `decisions/0002-spec-driven-development-workflow.md`. — Fixtures are Gherkin .feature files run with Godog (ADR-0006).
+* **Creation** [2026-12-12T04:49:48Z]: Documented concept `decisions/0006-test-levels-and-acceptance-harness.md` (ADR-0006: Test levels and acceptance harness). — Proposed: envtest, Kind and Godog fixtures.
 * **Update** [2026-12-12T04:30:33Z]: Updated concept `project/overview.md`. — Product name spelled Katamaran.
 * **Update** [2026-12-12T04:30:33Z]: Updated concept `conventions/knowledge-bundle.md`. — The product is Katamaran; lowercase only in code.
 * **Update** [2026-12-12T04:30:33Z]: Updated concept `reference/kubevela-features.md`. — Product name spelled Katamaran.

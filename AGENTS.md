@@ -37,7 +37,9 @@ the project is in analysis and design.
   definition of done in ADR-0002.
 - **Run `just lint` before every commit**, on its own, not piped into
   another command. It must pass, and so must the tests once there is code.
-- **End-to-end tests run only on a dedicated Kind cluster**, never on a real
+- **Tests:** unit tests, integration tests with envtest, and acceptance
+  tests written as Gherkin fixtures and run with Godog (ADR-0006).
+  Acceptance tests run only on a dedicated Kind cluster, never on a real
   cluster.
 - **Change the knowledge bundle through okf** (`okf_create`, `okf_update`)
   so `log.md` and the indexes stay in sync. Details and a known okf bug:

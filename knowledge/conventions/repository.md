@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-12T04:18:36Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:23:50Z" }
 status: stable
 ---
 
@@ -20,8 +20,9 @@ status: stable
 | `.mcp.json` | MCP servers for agents: okf-memory and Serena |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |
 
-There is no application code yet. How the operator is built is an
-[open question](../project/open-questions.md).
+There is no application code yet. The operator is to be built on
+`controller-runtime`, with a layout of our own
+([ADR-0005](../decisions/0005-controller-runtime.md)).
 
 ## Tools
 

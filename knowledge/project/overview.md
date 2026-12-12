@@ -3,7 +3,7 @@ type: Fact
 title: katamaran — project overview
 description: "katamaran is an OAM runtime for Kubernetes, similar to KubeVela: a clean-slate Go operator that keeps KubeVela's good parts with a cleaner implementation and a modernized feature set, without aiming for full compatibility."
 tags: [project, overview, oam]
-generated: { by: agent/claude, at: "2026-12-12T04:02:19Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:23:50Z" }
 status: draft
 ---
 
@@ -68,8 +68,8 @@ What is still to confirm is in the [open questions](open-questions.md).
 
 ## Where it stands
 
-- There is no code yet. How the operator is built is still to be decided
-  and recorded as an ADR.
+- There is no code yet. The operator is to be built on `controller-runtime`
+  ([ADR-0005](../decisions/0005-controller-runtime.md)).
 - KubeVela's source is kept next to it in the IDE as a reference, and its
   features are listed in [KubeVela features](../reference/kubevela-features.md).
 - What modernizing the feature set means is an

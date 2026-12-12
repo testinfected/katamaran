@@ -2,6 +2,12 @@
 
 ## 2026-12-12
 
+* **Update** [2026-12-12T04:26:15Z]: Updated concept `project/open-questions.md`. — Distribution question narrowed: manifests are plain YAML.
+* **Update** [2026-12-12T04:26:15Z]: Updated concept `decisions/0005-controller-runtime.md`. — Deployment manifests are plain YAML.
+* **Update** [2026-12-12T04:23:50Z]: Updated concept `conventions/repository.md`. — Link ADR-0005.
+* **Update** [2026-12-12T04:23:50Z]: Updated concept `project/overview.md`. — Link ADR-0005.
+* **Update** [2026-12-12T04:23:50Z]: Updated concept `project/open-questions.md`. — Framework question answered by ADR-0005.
+* **Creation** [2026-12-12T04:23:50Z]: Documented concept `decisions/0005-controller-runtime.md` (ADR-0005: Build on controller-runtime). — Proposed: controller-runtime without the Kubebuilder scaffold.
 * **Update** [2026-12-12T04:18:36Z]: Updated concept `conventions/repository.md`. — Commit the Vale project vocabulary.
 * **Update** [2026-12-12T04:18:13Z]: Updated concept `conventions/repository.md`. — The task file is justfile.
 * **Update** [2026-12-12T04:15:22Z]: Updated concept `reference/kubevela-features.md`. — Refreshed from KubeVela master e9623b450 (v1.12.0-alpha.4+49).

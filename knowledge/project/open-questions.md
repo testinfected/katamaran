@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-12T04:02:19Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:26:15Z" }
 status: draft
 ---
 
@@ -73,11 +73,15 @@ The API group is `katamaran.io`
 
 ## Implementation
 
-1. **Framework:** build the operator with Kubebuilder, controller-runtime
-   alone, or another framework? The answer becomes an ADR.
+The operator is built on `controller-runtime`, without the Kubebuilder
+scaffold ([ADR-0005](../decisions/0005-controller-runtime.md)). Its layout
+and deployment manifests are open questions of that ADR.
 
 ## Delivery
 
-1. **Distribution:** YAML bundle, Helm chart, or both?
+1. **Distribution:** the deployment manifests are plain YAML
+   ([ADR-0005](../decisions/0005-controller-runtime.md)). Are they shipped
+   as one install file per release, and is a Helm chart wanted on top for
+   people who install that way?
 2. **Tracker:** where are the steps of a spec synced to, if anywhere
    ([ADR-0002](../decisions/0002-spec-driven-development-workflow.md))?

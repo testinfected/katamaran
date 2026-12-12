@@ -1,0 +1,26 @@
+# Go build and test output
+bin/
+*.test
+*.out
+go.work
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.iml
+*.swp
+*~
+
+# Local agent settings
+.claude/settings.local.json
+
+# Kubeconfig might contain secrets
+*.kubeconfig
+
+# Agent tooling
+.rumdl_cache/
+styles/*
+!styles/config/
+styles/config/*
+!styles/config/vocabularies/
+.serena/cache/

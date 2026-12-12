@@ -1,0 +1,83 @@
+---
+type: Fact
+title: Open questions
+description: "Questions about katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
+tags: [project, questions]
+generated: { by: agent/claude, at: "2026-12-12T04:02:19Z" }
+status: draft
+---
+
+Questions about katamaran that are not settled yet. When one is answered,
+the concept it concerns is updated, an ADR is recorded if it settles a design
+choice, and the question is removed
+([maintaining the bundle](../conventions/knowledge-bundle.md)).
+
+## Purpose and scope
+
+1. **Traits and policies:** the core is an Application made of components;
+   traits are most probably kept, and policies probably ([scope](overview.md)).
+   What confirms them, and which traits and policies come first? KubeVela's
+   built-ins are listed in
+   [KubeVela features](../reference/kubevela-features.md). Multi-cluster
+   delivery and workflow steps are left for later, if ever.
+2. **Modernizing:** what else does modernizing the feature set mean in
+   practice: which features change, which are new, which are dropped?
+   Versioning and composition are already being considered
+   ([scope](overview.md)).
+
+## Versioning
+
+1. **What is versioned:** the kinds of components and traits only, or
+   policies too?
+2. **Pinning:** versions are semantic ([scope](overview.md)). Does an
+   Application pin an exact version, a range such as `^1.2`, or default to
+   the latest? What happens to running Applications when a platform
+   developer publishes a new version that matches their range?
+3. **Lifecycle:** can a version be deprecated or removed while Applications
+   still use it, and how is an Application moved to a newer version?
+
+## CUE
+
+1. **Scope of CUE:** is CUE used for every kind of definition (components,
+   traits, policies), and is it the only way to write one, or can a
+   definition also be plain Kubernetes templates or Go code?
+2. **Template shape:** templates get a cleaner shape than KubeVela's
+   (`parameter`, `output`, `outputs`, `context`, `patch`)
+   ([scope](overview.md)). What does it look like, and what in KubeVela's
+   shape does it fix?
+3. **Converter:** is a converter from KubeVela definitions to the new shape
+   worth building, and when?
+4. **CUE in Applications:** do application developers ever write CUE, or
+   only plain YAML values checked against a definition's CUE schema?
+
+## Composition
+
+1. **Who composes:** does a platform developer define a component kind made
+   of others, does an application developer compose components inside an
+   Application, or both?
+2. **Boundaries:** do traits and policies apply to a composite component as
+   a whole, to its parts, or both? How are values passed to the parts, and
+   how are their status and outputs exposed?
+3. **Versions:** how do composition and versioning interact: does a
+   composite pin the versions of its parts?
+
+## API
+
+The API group is `katamaran.io`
+([ADR-0004](../decisions/0004-api-group.md)).
+
+1. **Versions:** which version to start at, and whether to plan a
+   conversion path to other versions.
+2. **Groups:** do all resources stay in `katamaran.io`, or are some split
+   into more specific groups later?
+
+## Implementation
+
+1. **Framework:** build the operator with Kubebuilder, controller-runtime
+   alone, or another framework? The answer becomes an ADR.
+
+## Delivery
+
+1. **Distribution:** YAML bundle, Helm chart, or both?
+2. **Tracker:** where are the steps of a spec synced to, if anywhere
+   ([ADR-0002](../decisions/0002-spec-driven-development-workflow.md))?

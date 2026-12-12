@@ -1,0 +1,85 @@
+---
+type: Fact
+title: katamaran — project overview
+description: "katamaran is an OAM runtime for Kubernetes, similar to KubeVela: a clean-slate Go operator that keeps KubeVela's good parts with a cleaner implementation and a modernized feature set, without aiming for full compatibility."
+tags: [project, overview, oam]
+generated: { by: agent/claude, at: "2026-12-12T04:02:19Z" }
+status: draft
+---
+
+katamaran is an Open Application Model (OAM) runtime for Kubernetes, similar
+to KubeVela. It will be a Kubernetes operator written in Go that reconciles
+an `Application` custom resource.
+
+## Purpose
+
+- **An OAM runtime:** users describe their applications with OAM, and
+  katamaran makes them run on Kubernetes. Its resources are in the
+  `katamaran.io` API group ([ADR-0004](../decisions/0004-api-group.md)).
+- **A clean-slate implementation**, not a fork of KubeVela
+  ([ADR-0003](../decisions/0003-clean-slate-oam-runtime.md)).
+- **Not 100% compatible with KubeVela.** katamaran keeps the good parts of
+  KubeVela, with a much cleaner implementation, and modernizes the feature
+  set.
+- **An easy transition from KubeVela**, as easy as the differences in
+  feature sets allow.
+
+## Users
+
+katamaran has two kinds of users:
+
+- **Platform developers** build the platform on Kubernetes: they decide
+  which kinds of components, traits and policies are available, and how
+  each one runs on the cluster.
+- **Application developers** are the end users: they want to deploy their
+  applications on Kubernetes, and describe them as Applications made of what
+  the platform offers.
+
+Both are defined in the [glossary](../domain/glossary.md).
+
+## Scope
+
+Working assumptions, not decisions yet:
+
+| OAM idea | Status |
+| --- | --- |
+| *Application* definition, made of components | Kept: the core of katamaran |
+| Components | Kept |
+| Traits | Most probably kept |
+| Policies | Probably kept |
+| Multi-cluster delivery | Left for later, if ever |
+| Workflow steps | Left for later, if ever |
+
+### To consider
+
+Ideas that are missing from KubeVela, or came to it as an afterthought, and
+that katamaran considers from the start:
+
+- **Versioning of components and traits:** the kinds of components and
+  traits a platform developer offers have semantic versions, and an
+  Application says which version it uses.
+- **Component composition:** a component can be made of other components.
+- **CUE for definitions:** platform developers write the definitions of
+  components, traits and policies in CUE, as in KubeVela, which also eases
+  the transition from it. Templates get a cleaner shape than KubeVela's; a
+  converter from KubeVela definitions may come later.
+
+What is still to confirm is in the [open questions](open-questions.md).
+
+## Where it stands
+
+- There is no code yet. How the operator is built is still to be decided
+  and recorded as an ADR.
+- KubeVela's source is kept next to it in the IDE as a reference, and its
+  features are listed in [KubeVela features](../reference/kubevela-features.md).
+- What modernizing the feature set means is an
+  [open question](open-questions.md).
+
+## How it is built
+
+- Work is planned and specified feature by feature, as described in
+  [ADR-0002](../decisions/0002-spec-driven-development-workflow.md). The
+  roadmap is in `specs/roadmap.md`.
+- Terms of the domain are defined in the [glossary](../domain/glossary.md).
+- The repository and its tools are described in
+  [repository layout and tools](../conventions/repository.md).

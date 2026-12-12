@@ -1,0 +1,9 @@
+[MD013]
+# Wrap long prose lines at 80 columns when running `rumdl fmt`.
+reflow = true
+
+[per-file-ignores]
+# index.md and log.md are maintained by okf, which matches entries line by
+# line: wrapping them makes okf append duplicates instead of updating.
+"knowledge/**/index.md" = ["MD013"]
+"knowledge/log.md" = ["MD013"]

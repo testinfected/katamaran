@@ -1,0 +1,15 @@
+[tools]
+"github:okf-memory/okf-agent-memory" = "latest"
+just = "latest"
+rumdl = "latest"
+vale = "latest"
+# Go operator toolchain (Go itself comes from go.mod, see [settings])
+kubebuilder = "latest"
+kind = "latest"
+kubectl = "latest"
+# Runs the Serena MCP server (uvx)
+uv = "latest"
+
+[settings]
+# Read the Go version from go.mod
+idiomatic_version_file_enable_tools = ["go"]

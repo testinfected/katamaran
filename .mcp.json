@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "okf-memory": {
+      "command": "okf",
+      "args": ["mcp", "knowledge"]
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd"
+      ]
+    }
+  }
+}

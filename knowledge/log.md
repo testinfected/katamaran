@@ -1,0 +1,50 @@
+# Log
+
+## 2026-12-12
+
+* **Update** [2026-12-12T04:18:36Z]: Updated concept `conventions/repository.md`. — Commit the Vale project vocabulary.
+* **Update** [2026-12-12T04:18:13Z]: Updated concept `conventions/repository.md`. — The task file is justfile.
+* **Update** [2026-12-12T04:15:22Z]: Updated concept `reference/kubevela-features.md`. — Refreshed from KubeVela master e9623b450 (v1.12.0-alpha.4+49).
+* **Update** [2026-12-12T04:02:28Z]: Updated concept `conventions/knowledge-bundle.md`. — Add the reference section; reference concepts are dated snapshots.
+* **Update** [2026-12-12T04:02:28Z]: Updated concept `conventions/repository.md`. — Add the reference section.
+* **Update** [2026-12-12T04:02:19Z]: Updated concept `project/open-questions.md`. — Link the KubeVela features reference.
+* **Update** [2026-12-12T04:02:19Z]: Updated concept `project/overview.md`. — Link the KubeVela features reference.
+* **Creation** [2026-12-12T04:02:15Z]: Documented concept `reference/kubevela-features.md` (KubeVela features). — Snapshot of 2026-12-11 from the KubeVela source, docs and the OAM spec.
+* **Update** [2026-12-12T03:49:58Z]: Updated concept `project/open-questions.md`. — Template shape: cleaner than KubeVela's; ask what it looks like and whether to build a converter.
+* **Update** [2026-12-12T03:49:58Z]: Updated concept `project/overview.md`. — Cleaner template shape; converter maybe later.
+* **Update** [2026-12-12T03:48:51Z]: Updated concept `decisions/0004-api-group.md`. — Back to Proposed for review.
+* **Update** [2026-12-12T03:48:13Z]: Updated concept `project/overview.md`. — API group katamaran.io.
+* **Update** [2026-12-12T03:48:13Z]: Updated concept `project/open-questions.md`. — API group answered by ADR-0004.
+* **Update** [2026-12-12T03:48:13Z]: Updated concept `decisions/0004-api-group.md`. — Record the decision date.
+* **Creation** [2026-12-12T03:48:13Z]: Documented concept `decisions/0004-api-group.md` (ADR-0004: API group). — Accepted: own API group katamaran.io.
+* **Update** [2026-12-12T03:43:47Z]: Updated concept `project/open-questions.md`. — Questions on CUE.
+* **Update** [2026-12-12T03:43:47Z]: Updated concept `project/overview.md`. — Easy transition from KubeVela; CUE for definitions under consideration.
+* **Update** [2026-12-12T03:43:47Z]: Updated concept `decisions/0003-clean-slate-oam-runtime.md`. — Easy transition from KubeVela; migration question narrowed to how.
+* **Update** [2026-12-12T03:40:09Z]: Updated concept `project/open-questions.md`. — Version scheme answered: semantic versions.
+* **Update** [2026-12-12T03:40:09Z]: Updated concept `project/overview.md`. — Components and traits have semantic versions.
+* **Update** [2026-12-12T03:38:44Z]: Updated concept `project/open-questions.md`. — Questions on versioning and composition.
+* **Update** [2026-12-12T03:38:44Z]: Updated concept `project/overview.md`. — To consider: versioning of components and traits, and component composition.
+* **Update** [2026-12-12T03:36:16Z]: Updated concept `decisions/0002-spec-driven-development-workflow.md`. — Stories name the users from the glossary.
+* **Update** [2026-12-12T03:36:16Z]: Updated concept `domain/glossary.md`. — Add platform developer and application developer.
+* **Update** [2026-12-12T03:36:16Z]: Updated concept `project/open-questions.md`. — Users question answered.
+* **Update** [2026-12-12T03:36:16Z]: Updated concept `project/overview.md`. — Users: platform developers and application developers.
+* **Update** [2026-12-12T03:34:57Z]: Updated concept `project/open-questions.md`. — Narrow the good-parts question to traits and policies.
+* **Update** [2026-12-12T03:34:57Z]: Updated concept `project/overview.md`. — Scope as working assumptions: Application and components, probably traits and policies; multi-cluster and workflow later, if ever.
+* **Update** [2026-12-12T03:31:36Z]: Updated concept `project/open-questions.md`. — Goal and compatibility answered by ADR-0003; ask which parts to keep and what to modernize.
+* **Update** [2026-12-12T03:31:36Z]: Updated concept `project/overview.md`. — Purpose and relation to KubeVela.
+* **Creation** [2026-12-12T03:31:36Z]: Documented concept `decisions/0003-clean-slate-oam-runtime.md` (ADR-0003: Clean-slate OAM runtime). — Proposed from the project's stated purpose.
+* **Update** [2026-12-12T03:20:16Z]: Updated concept `conventions/repository.md`. — Go 1.27: language version and pinned toolchain in go.mod.
+* **Update** [2026-12-12T03:18:31Z]: Updated concept `conventions/repository.md`. — mise reads the Go version from go.mod.
+* **Update** [2026-12-12T03:15:20Z]: Updated concept `conventions/repository.md`. — mise also installs the operator toolchain and uv for Serena.
+* **Update** [2026-12-12T02:44:17Z]: Updated concept `decisions/0001-record-architecture-decisions.md`. — Accepted.
+* **Creation** [2026-12-12T02:44:07Z]: Documented concept `conventions/definition-of-done.md` (Definition of done). — Draft of the definition of done, to refine before the first implementation step.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `conventions/repository.md` (Repository layout and tools). — Repository layout and the agent tooling.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `conventions/commits.md` (Commits and pushing). — Conventional Commits, one reviewed commit per spec phase and step.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `conventions/knowledge-bundle.md` (Maintaining the knowledge bundle). — How to read, change and check the bundle.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `decisions/0002-spec-driven-development-workflow.md` (ADR-0002: Spec-driven development workflow). — Proposed SDD workflow.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `decisions/0001-record-architecture-decisions.md` (ADR-0001: Record architecture decisions). — First ADR: adopt ADRs.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `decisions/adr-convention.md` (ADR convention (Nygard style for OKF)). — Defines how ADRs are written in OKF.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `domain/glossary.md` (Glossary). — Seeded with the first domain terms.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `project/open-questions.md` (Open questions). — Questions raised while setting up the bundle.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `project/overview.md` (katamaran — project overview). — First description of the project.
+* **Creation**: Initialized OKF v0.3 knowledge bundle.

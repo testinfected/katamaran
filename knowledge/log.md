@@ -2,6 +2,15 @@
 
 ## 2026-12-12
 
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `project/overview.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `conventions/knowledge-bundle.md`. — The product is Katamaran; lowercase only in code.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `reference/kubevela-features.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `decisions/0005-controller-runtime.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `decisions/0004-api-group.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `decisions/0003-clean-slate-oam-runtime.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:33Z]: Updated concept `decisions/0001-record-architecture-decisions.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:32Z]: Updated concept `domain/glossary.md`. — Product name spelled Katamaran.
+* **Update** [2026-12-12T04:30:32Z]: Updated concept `project/open-questions.md`. — Product name spelled Katamaran.
 * **Update** [2026-12-12T04:26:15Z]: Updated concept `project/open-questions.md`. — Distribution question narrowed: manifests are plain YAML.
 * **Update** [2026-12-12T04:26:15Z]: Updated concept `decisions/0005-controller-runtime.md`. — Deployment manifests are plain YAML.
 * **Update** [2026-12-12T04:23:50Z]: Updated concept `conventions/repository.md`. — Link ADR-0005.
@@ -52,5 +61,5 @@
 * **Creation** [2026-12-12T02:44:06Z]: Documented concept `decisions/adr-convention.md` (ADR convention (Nygard style for OKF)). — Defines how ADRs are written in OKF.
 * **Creation** [2026-12-12T02:44:06Z]: Documented concept `domain/glossary.md` (Glossary). — Seeded with the first domain terms.
 * **Creation** [2026-12-12T02:44:06Z]: Documented concept `project/open-questions.md` (Open questions). — Questions raised while setting up the bundle.
-* **Creation** [2026-12-12T02:44:06Z]: Documented concept `project/overview.md` (katamaran — project overview). — First description of the project.
+* **Creation** [2026-12-12T02:44:06Z]: Documented concept `project/overview.md` (Katamaran — project overview). — First description of the project.
 * **Creation**: Initialized OKF v0.3 knowledge bundle.

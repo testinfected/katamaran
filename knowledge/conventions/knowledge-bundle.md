@@ -3,7 +3,7 @@ type: Process
 title: Maintaining the knowledge bundle
 description: "How to read and change the knowledge bundle: edit through okf so the log and indexes stay in sync, keep links inside the bundle, wrap prose, keep open questions current, and run just lint before committing."
 tags: [conventions, knowledge, okf]
-generated: { by: agent/claude, at: "2026-12-12T04:02:28Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:30:33Z" }
 status: stable
 ---
 
@@ -44,6 +44,9 @@ sources they were written. Work in progress lives in `specs/`
 
 - Prose is in English. Domain terms are used as defined in the
   [glossary](../domain/glossary.md).
+- The product is **Katamaran**, with a capital K. Lowercase `katamaran` is
+  only for code and names, such as the Go module, the `katamaran.io` API
+  group or a `katamaran` command, written in code formatting.
 - **Links stay inside the bundle.** `okf validate` rejects a link that leaves
   `knowledge/`. Write paths to other parts of the repo in code formatting
   instead, for example `specs/roadmap.md`.

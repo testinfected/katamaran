@@ -1,24 +1,24 @@
 ---
 type: Fact
-title: katamaran — project overview
-description: "katamaran is an OAM runtime for Kubernetes, similar to KubeVela: a clean-slate Go operator that keeps KubeVela's good parts with a cleaner implementation and a modernized feature set, without aiming for full compatibility."
+title: Katamaran — project overview
+description: "Katamaran is an OAM runtime for Kubernetes, similar to KubeVela: a clean-slate Go operator that keeps KubeVela's good parts with a cleaner implementation and a modernized feature set, without aiming for full compatibility."
 tags: [project, overview, oam]
-generated: { by: agent/claude, at: "2026-12-12T04:23:50Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:30:33Z" }
 status: draft
 ---
 
-katamaran is an Open Application Model (OAM) runtime for Kubernetes, similar
+Katamaran is an Open Application Model (OAM) runtime for Kubernetes, similar
 to KubeVela. It will be a Kubernetes operator written in Go that reconciles
 an `Application` custom resource.
 
 ## Purpose
 
 - **An OAM runtime:** users describe their applications with OAM, and
-  katamaran makes them run on Kubernetes. Its resources are in the
+  Katamaran makes them run on Kubernetes. Its resources are in the
   `katamaran.io` API group ([ADR-0004](../decisions/0004-api-group.md)).
 - **A clean-slate implementation**, not a fork of KubeVela
   ([ADR-0003](../decisions/0003-clean-slate-oam-runtime.md)).
-- **Not 100% compatible with KubeVela.** katamaran keeps the good parts of
+- **Not 100% compatible with KubeVela.** Katamaran keeps the good parts of
   KubeVela, with a much cleaner implementation, and modernizes the feature
   set.
 - **An easy transition from KubeVela**, as easy as the differences in
@@ -26,7 +26,7 @@ an `Application` custom resource.
 
 ## Users
 
-katamaran has two kinds of users:
+Katamaran has two kinds of users:
 
 - **Platform developers** build the platform on Kubernetes: they decide
   which kinds of components, traits and policies are available, and how
@@ -43,7 +43,7 @@ Working assumptions, not decisions yet:
 
 | OAM idea | Status |
 | --- | --- |
-| *Application* definition, made of components | Kept: the core of katamaran |
+| *Application* definition, made of components | Kept: the core of Katamaran |
 | Components | Kept |
 | Traits | Most probably kept |
 | Policies | Probably kept |
@@ -53,7 +53,7 @@ Working assumptions, not decisions yet:
 ### To consider
 
 Ideas that are missing from KubeVela, or came to it as an afterthought, and
-that katamaran considers from the start:
+that Katamaran considers from the start:
 
 - **Versioning of components and traits:** the kinds of components and
   traits a platform developer offers have semantic versions, and an

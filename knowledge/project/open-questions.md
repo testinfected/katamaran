@@ -1,13 +1,13 @@
 ---
 type: Fact
 title: Open questions
-description: "Questions about katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
+description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-12T04:26:15Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:30:32Z" }
 status: draft
 ---
 
-Questions about katamaran that are not settled yet. When one is answered,
+Questions about Katamaran that are not settled yet. When one is answered,
 the concept it concerns is updated, an ADR is recorded if it settles a design
 choice, and the question is removed
 ([maintaining the bundle](../conventions/knowledge-bundle.md)).

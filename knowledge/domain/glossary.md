@@ -1,13 +1,13 @@
 ---
 type: Fact
 title: Glossary
-description: "The ubiquitous language of katamaran: each domain term, its meaning, and its name in the code."
+description: "The ubiquitous language of Katamaran: each domain term, its meaning, and its name in the code."
 tags: [domain, glossary, ubiquitous-language]
-generated: { by: agent/claude, at: "2026-12-12T03:36:16Z" }
+generated: { by: agent/claude, at: "2026-12-12T04:30:32Z" }
 status: draft
 ---
 
-The ubiquitous language of katamaran. A term enters the glossary before it
+The ubiquitous language of Katamaran. A term enters the glossary before it
 enters the code, and code uses the term exactly as written here.
 
 | Term | Meaning | In the code |
@@ -19,5 +19,5 @@ enters the code, and code uses the term exactly as written here.
 
 **Draft.** OAM terms such as *component*, *trait*,
 *policy* and *workflow* are added when a spec first needs them, with the
-meaning katamaran gives them. Their scope is an
+meaning Katamaran gives them. Their scope is an
 [open question](../project/open-questions.md).

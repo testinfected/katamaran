@@ -48,7 +48,7 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 	sc.Step(`^the application developer applies the Application "([^"]*)" with the components:$`, s.applyComponents)
 	sc.Step(rejectedStep, s.expectRejection)
 	sc.StepContext().Before(s.failOnRejection)
-	sc.After(s.failOnUncheckedRejection0)
+	sc.After(s.failOnUncheckedRejection)
 }
 
 // expectRejection checks that the last Application applied was rejected,

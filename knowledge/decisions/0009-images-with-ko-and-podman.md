@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T04:49:03Z" }
+generated: { by: agent/claude, at: "2026-12-13T19:14:54Z" }
 status: draft
 ---
 
@@ -62,7 +62,13 @@ We will build the manager image with **`ko`**, and run containers with
   `Delegate=yes` (`systemd-run --user --scope`), so it gets every cgroup
   controller it needs whatever slice it is started from.
 - The cluster's kubeconfig is a file of the project, not `~/.kube/config`,
-  so creating the cluster never changes the user's current context.
+  so creating the cluster never changes the user's current context. It is
+  named after the cluster, `<cluster>-kind.kubeconfig`.
+- The `cluster` module of the justfile creates, deletes and lists the
+  clusters: `just cluster create`, `delete` and `list`. Its recipes, and
+  those that deploy or test, work on the cluster given with
+  `--cluster <name>`, `katamaran` by default. Clusters share the Podman
+  network, which is deleted with the last of them.
 - `ko` is installed by mise. Podman is installed with the system.
 
 ## Consequences

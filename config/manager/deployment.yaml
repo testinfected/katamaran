@@ -30,6 +30,7 @@ spec:
           image: ko://github.com/testinfected/katamaran/cmd/katamaran
           args:
             - --log-format=json
+            - --leader-elect
           ports:
             - name: metrics
               containerPort: 8080

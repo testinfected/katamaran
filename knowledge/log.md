@@ -2,6 +2,18 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T19:14:54Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The cluster module: create, delete and list.
+* **Update** [2026-12-13T19:11:52Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The cluster is a --cluster recipe argument.
+* **Update** [2026-12-13T19:09:04Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — just ci runs on a cluster of its own.
+* **Update** [2026-12-13T19:09:00Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The recipes take a cluster name; clusters share the network.
+* **Update** [2026-12-13T18:30:00Z]: Updated concept `decisions/0005-controller-runtime.md`. — The scheme has a package of its own.
+* **Update** [2026-12-13T18:26:21Z]: Updated concept `conventions/repository.md`. — Promoted fields in struct literals.
+* **Update** [2026-12-13T18:11:38Z]: Updated concept `decisions/0005-controller-runtime.md`. — The +kubebuilder markers belong to controller-gen.
+* **Update** [2026-12-13T18:09:18Z]: Updated concept `conventions/repository.md`. — Kubernetes import aliases.
+* **Update** [2026-12-13T18:02:48Z]: Updated concept `conventions/repository.md`. — The layout as built in step 1.4.
+* **Update** [2026-12-13T18:02:48Z]: Updated concept `decisions/0005-controller-runtime.md`. — The Namespace has a file of its own, applied first.
+* **Update** [2026-12-13T17:53:15Z]: Updated concept `project/open-questions.md`. — Testing answered by ADR-0013.
+* **Creation** [2026-12-13T17:53:15Z]: Documented concept `decisions/0013-test-assertions-with-gomega.md` (ADR-0013: Test assertions with Gomega). — Proposed at the start of step 1.4 of spec 0001.
 * **Update** [2026-12-13T05:51:18Z]: Updated concept `conventions/repository.md`. — gotestsum runs the tests.
 * **Update** [2026-12-13T05:48:58Z]: Updated concept `project/open-questions.md`. — Ginkgo considered and left out.
 * **Update** [2026-12-13T05:45:51Z]: Updated concept `project/open-questions.md`. — Assertion library to consider for the tests.

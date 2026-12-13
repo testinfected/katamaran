@@ -4,9 +4,32 @@ linters:
   default: standard
   enable:
     - errorlint
+    - importas
     - misspell
     - revive
     - unconvert
+  settings:
+    importas:
+      # Kubernetes packages are named after their API group, without the
+      # version: the import path already says it
+      no-unaliased: true
+      alias:
+        - pkg: k8s.io/api/(\w+)/v\w+
+          alias: $1
+        - pkg: k8s.io/apimachinery/pkg/apis/meta/v1
+          alias: meta
+        - pkg: k8s.io/client-go/applyconfigurations/(\w+)/v\w+
+          alias: $1
+    staticcheck:
+      dot-import-whitelist:
+        - github.com/onsi/gomega
+  exclusions:
+    rules:
+      # Tests import Gomega's matchers with a dot, as Gomega intends (ADR-0013)
+      - path: (_test\.go|^test/acceptance/)
+        linters:
+          - revive
+        text: "dot-imports"
 
 formatters:
   enable:

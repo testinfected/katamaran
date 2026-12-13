@@ -1,0 +1,173 @@
+package application_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	. "github.com/onsi/gomega"
+	apps "k8s.io/api/apps/v1"
+	core "k8s.io/api/core/v1"
+	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
+	"k8s.io/client-go/rest"
+	"k8s.io/utils/ptr"
+	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+	"sigs.k8s.io/controller-runtime/pkg/envtest"
+	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
+
+	"github.com/testinfected/katamaran/api/v1alpha1"
+	"github.com/testinfected/katamaran/internal/application"
+	"github.com/testinfected/katamaran/internal/scheme"
+)
+
+// k8s is a client of the envtest API server, on which the controller runs.
+var k8s client.Client
+
+func TestMain(m *testing.M) {
+	os.Exit(runWithEnvtest(m))
+}
+
+// runWithEnvtest runs the tests against an envtest API server, with the
+// controller running on it.
+func runWithEnvtest(m *testing.M) int {
+	if os.Getenv("KUBEBUILDER_ASSETS") == "" {
+		return fail(errors.New("KUBEBUILDER_ASSETS is not set: run the tests with `just test`, which installs envtest"))
+	}
+	cfg, stop, err := startEnvtest()
+	if err != nil {
+		return fail(err)
+	}
+	defer stop()
+
+	scheme, err := scheme.New()
+	if err != nil {
+		return fail(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	if err := startManager(ctx, cfg, scheme); err != nil {
+		return fail(err)
+	}
+	if k8s, err = client.New(cfg, client.Options{Scheme: scheme}); err != nil {
+		return fail(err)
+	}
+	return m.Run()
+}
+
+// startEnvtest starts an API server and etcd, with Katamaran's CRDs
+// installed, and returns how to reach and stop them.
+func startEnvtest() (*rest.Config, func(), error) {
+	env := &envtest.Environment{
+		CRDDirectoryPaths:     []string{filepath.Join("..", "..", "config", "crd")},
+		ErrorIfCRDPathMissing: true,
+	}
+	cfg, err := env.Start()
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to start envtest: %w", err)
+	}
+	return cfg, func() { _ = env.Stop() }, nil
+}
+
+// startManager runs a manager with the Application controller until ctx is
+// done.
+func startManager(ctx context.Context, cfg *rest.Config, scheme *runtime.Scheme) error {
+	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+		Scheme:  scheme,
+		Metrics: metricsserver.Options{BindAddress: "0"},
+	})
+	if err != nil {
+		return fmt.Errorf("failed to create the manager: %w", err)
+	}
+	if err := (&application.Reconciler{Client: mgr.GetClient()}).SetupWithManager(mgr); err != nil {
+		return fmt.Errorf("failed to set up the Application controller: %w", err)
+	}
+	go func() {
+		if err := mgr.Start(ctx); err != nil {
+			panic(err)
+		}
+	}()
+	return nil
+}
+
+// fail reports why the tests can't run, and returns their exit code.
+func fail(err error) int {
+	fmt.Fprintln(os.Stderr, err)
+	return 1
+}
+
+// newNamespace creates a namespace of its own for a test.
+func newNamespace(t *testing.T) string {
+	t.Helper()
+	ns := &core.Namespace{GenerateName: "test-"}
+	NewWithT(t).Expect(k8s.Create(t.Context(), ns)).To(Succeed())
+	return ns.Name
+}
+
+func TestComponentBecomesADeploymentOwnedByTheApplication(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := &v1alpha1.Application{
+		Name: "shop", Namespace: ns,
+		Spec: v1alpha1.ApplicationSpec{Components: []v1alpha1.Component{{
+			Name: "web",
+			Type: v1alpha1.ComponentTypeStateless,
+			Properties: v1alpha1.StatelessProperties{
+				Image:    "nginx:1.27",
+				Replicas: ptr.To[int32](2),
+			},
+		}}},
+	}
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+
+	var deployment apps.Deployment
+	g.Eventually(func() error {
+		return k8s.Get(t.Context(), client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+
+	g.Expect(deployment.Spec.Replicas).To(HaveValue(BeEquivalentTo(2)))
+	g.Expect(deployment.Spec.Template.Spec.Containers).To(HaveExactElements(
+		HaveField("Image", "nginx:1.27"),
+	))
+	g.Expect(deployment.OwnerReferences).To(HaveExactElements(And(
+		HaveField("Kind", "Application"),
+		HaveField("Name", "shop"),
+		HaveField("UID", app.UID),
+		HaveField("Controller", HaveValue(BeTrue())),
+	)))
+	g.Expect(deployment.ManagedFields).To(ContainElement(And(
+		HaveField("Manager", "katamaran"),
+		HaveField("Operation", meta.ManagedFieldsOperationApply),
+	)))
+}
+
+func TestDeploymentChangedByHandIsReconciled(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := &v1alpha1.Application{
+		Name: "shop", Namespace: ns,
+		Spec: v1alpha1.ApplicationSpec{Components: []v1alpha1.Component{{
+			Name:       "web",
+			Type:       v1alpha1.ComponentTypeStateless,
+			Properties: v1alpha1.StatelessProperties{Image: "nginx:1.27"},
+		}}},
+	}
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+	key := client.ObjectKey{Namespace: ns, Name: "web"}
+	var deployment apps.Deployment
+	g.Eventually(func() error { return k8s.Get(t.Context(), key, &deployment) }).
+		WithTimeout(10 * time.Second).Should(Succeed())
+
+	deployment.Spec.Template.Spec.Containers[0].Image = "nginx:1.26"
+	g.Expect(k8s.Update(t.Context(), &deployment)).To(Succeed())
+
+	g.Eventually(func(g Gomega) {
+		g.Expect(k8s.Get(t.Context(), key, &deployment)).To(Succeed())
+		g.Expect(deployment.Spec.Template.Spec.Containers[0].Image).To(Equal("nginx:1.27"))
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+}

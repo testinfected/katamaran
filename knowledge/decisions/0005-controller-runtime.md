@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0005: Build on controller-runtime"
 description: "Katamaran is a Go operator built on controller-runtime used directly, with controller-gen and envtest as tools, a layout of our own and plain YAML deployment manifests, without the Kubebuilder scaffold."
 tags: [adr, implementation, go, kubernetes]
-generated: { by: agent/claude, at: "2026-12-13T04:08:51Z" }
+generated: { by: agent/claude, at: "2026-12-13T18:30:00Z" }
 status: draft
 ---
 
@@ -64,9 +64,11 @@ Kubebuilder scaffold:
   | `api/v1alpha1/` | API types, markers, generated DeepCopy |
   | `internal/application/` | The `application` controller |
   | `internal/component/<type>/` | The rendering of each built-in component type |
+  | `internal/scheme/` | The scheme of the types Katamaran reads and writes |
   | `config/crd/` | The generated CRDs |
   | `config/rbac/` | The generated ClusterRole, and hand-written ServiceAccount and bindings |
-  | `config/manager/` | The hand-written Namespace and Deployment of the manager |
+  | `config/namespace.yaml` | The hand-written Namespace, applied first |
+  | `config/manager/` | The hand-written ServiceAccount and Deployment of the manager |
   | `test/acceptance/` | The Godog suite ([ADR-0006](0006-test-levels-and-acceptance-harness.md)) |
 
   Later stages of the pipeline, such as definitions, rendering with CUE and
@@ -78,6 +80,13 @@ Kubebuilder scaffold:
 
 We keep Kubebuilder's practices: markers for validation and defaulting,
 idempotent reconciliation, owner references, status conditions and envtest.
+
+The markers in the code, such as `+kubebuilder:object:root=true`,
+`+kubebuilder:rbac:…` or `+kubebuilder:validation:…`, belong to
+`controller-gen`, not to the Kubebuilder scaffold: their prefix is a
+historical name. They generate the DeepCopy methods, the CRDs and the RBAC
+role, so a permission is declared next to the code that uses it, and the
+schema next to the field it validates.
 
 ## Consequences
 

@@ -1,0 +1,90 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.23.0
+  name: applications.katamaran.io
+spec:
+  group: katamaran.io
+  names:
+    categories:
+    - katamaran
+    kind: Application
+    listKind: ApplicationList
+    plural: applications
+    singular: application
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        description: |-
+          Application describes an application as components that run on
+          Kubernetes. Katamaran creates the resources of each component.
+        properties:
+          apiVersion:
+            description: |-
+              APIVersion defines the versioned schema of this representation of an object.
+              Servers should convert recognized schemas to the latest internal value, and
+              may reject unrecognized values.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+            type: string
+          kind:
+            description: |-
+              Kind is a string value representing the REST resource this object represents.
+              Servers may infer this from the endpoint the client submits requests to.
+              Cannot be updated.
+              In CamelCase.
+              More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+            type: string
+          metadata:
+            type: object
+          spec:
+            description: Spec describes the application.
+            properties:
+              components:
+                description: Components are the parts of the application that run
+                  on the cluster.
+                items:
+                  description: |-
+                    Component is one part of an Application that runs on the cluster. It names
+                    a component type and gives the values of its parameters.
+                  properties:
+                    name:
+                      description: Name names the component, and the resources created
+                        for it.
+                      type: string
+                    properties:
+                      description: |-
+                        Properties are the values the component gives to the parameters of its
+                        type.
+                      properties:
+                        image:
+                          description: Image is the container image to run.
+                          type: string
+                        replicas:
+                          description: Replicas is the number of pods to run.
+                          format: int32
+                          type: integer
+                      required:
+                      - image
+                      type: object
+                    type:
+                      description: Type is the component type the component is an
+                        instance of.
+                      type: string
+                  required:
+                  - name
+                  - properties
+                  - type
+                  type: object
+                type: array
+            required:
+            - components
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true

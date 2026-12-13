@@ -201,9 +201,11 @@ rendering, apply, health) as it comes.
 | `api/v1alpha1/` | API types, markers, generated DeepCopy |
 | `internal/application/` | The `application` controller: flow, ownership check, apply |
 | `internal/component/stateless/` | Rendering of the `stateless` type |
+| `internal/scheme/` | Scheme of the types the manager reads and writes, shared with the envtest tests |
 | `config/crd/` | Generated CRD |
 | `config/rbac/` | Generated ClusterRole; hand-written ServiceAccount and bindings |
-| `config/manager/` | Hand-written Namespace and Deployment of the manager |
+| `config/namespace.yaml` | Hand-written Namespace, applied first |
+| `config/manager/` | Hand-written ServiceAccount and Deployment of the manager |
 | `test/acceptance/` | The Godog suite: harness and step definitions |
 
 The `config/` manifests are plain YAML
@@ -233,9 +235,9 @@ The `config/` manifests are plain YAML
   release.
 
 **New `just` recipes**, each added by the step that needs it: `generate`
-(`controller-gen`), `test` (unit and envtest), `cluster` and `cluster-delete`
-(Kind on Podman), `build`, `deploy` (`ko resolve` of `config/`), `acceptance`
-(Godog).
+(`controller-gen`), `test` (unit and envtest), the `cluster` module with
+`create`, `delete` and `list` (Kind on Podman), `build`, `deploy` (`ko resolve`
+of `config/`), `acceptance` (Godog).
 
 **Image build**
 ([ADR-0009](../../knowledge/decisions/0009-images-with-ko-and-podman.md)):

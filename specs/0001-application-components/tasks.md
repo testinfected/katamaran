@@ -21,12 +21,12 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | --- | --- | --- |
 | Refine the definition of done, as ADR-0002 requires before the first implementation step | Go linter: `golangci-lint`, pinned in mise. Coverage: no target, the scenarios and the tests at each level decide. API compatibility: not checked while the API is `v1alpha1`. Kubernetes versions: one, per ADR-0006 | step 1 |
 | Versions of `controller-runtime` and `k8s.io/api` | Decided: `controller-runtime` v0.25.3 and the `k8s.io/*` modules it requires, v0.37; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1.3 |
-| How the acceptance suite is kept out of `go test ./...` | A build tag, `acceptance`, set by `just acceptance` | step 1.4 |
-| Namespace of a scenario | A fresh namespace per scenario, named `kat-` plus a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
+| How the acceptance suite is kept out of `go test ./...` | Decided: the `acceptance` build tag, set by `just acceptance` and `just lint` | step 1.4 |
+| Namespace of a scenario | Decided: `kat-` and a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
 | Image of the pod that calls a component by name | `curlimages/curl`, pinned by version and loaded into Kind | step 3 |
 | Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
 | Logging | Decided: ADR-0012 | step 1.3 |
-| Assertions and waits in tests | Gomega without Ginkgo, go-cmp for struct diffs, our own helpers on top ([open questions](../../knowledge/project/open-questions.md)) | step 1.4 |
+| Assertions and waits in tests | Decided: Gomega without Ginkgo, ADR-0013 | step 1.4 |
 | When the GitHub Actions workflow is added | When the repository is hosted on GitHub, not in this spec; `just ci` is ready from step 1 | — |
 
 ## Steps
@@ -34,7 +34,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Step | Title | Status |
 | --- | --- | --- |
 | 0 | Task breakdown | done |
-| 1 | Walking skeleton: one component becomes a Deployment | in-progress |
+| 1 | Walking skeleton: one component becomes a Deployment | done |
 | 2 | Several components, default replicas, environment | todo |
 | 3 | Ports become a Service | todo |
 | 4 | Reject invalid Applications | todo |
@@ -54,10 +54,10 @@ Deployment.
   [`deploy-components.feature`](fixtures/deploy-components.feature).
 - **Depends on:** —
 - **Sub-steps:**
-  - [x] **1.1 Cluster.** `just cluster` creates a Kind cluster on rootless
-    Podman, on an IPv4-only network of our own, with kube-proxy in
-    `nftables` mode, at the node image matching `k8s.io/api`;
-    `just cluster-delete` removes it.
+  - [x] **1.1 Cluster.** `just cluster create` creates a Kind cluster on rootless
+    Podman, on an IPv4-only network of our own, with kube-proxy in `nftables`
+    mode, at the node image matching `k8s.io/api`; `just cluster delete` removes
+    it.
     - [x] No `kind` network with IPv6 is created: the network variable is
       the one the Podman provider reads, or ADR-0009 is corrected.
     - [x] Whether `iptable_nat` is needed is known, and ADR-0009 says so.
@@ -90,7 +90,7 @@ Deployment.
       `kubectl port-forward`.
     - [x] `kubectl logs` shows one JSON line per event, the first with the
       version and commit; run locally, the logs are text.
-  - [ ] **1.4 First scenario.** The scenario passes.
+  - [x] **1.4 First scenario.** The scenario passes.
     - **Changes:** leader election, with its Role for leases, now that there is
       a controller to elect; `api/v1alpha1` with `Application`, `Component` and
       `StatelessProperties` holding `image` and `replicas`, enough for the
@@ -104,12 +104,12 @@ Deployment.
       scenario, the steps of the scenario, and a dump of the Application, its
       events and resources and the manager's logs on failure; recipes
       `generate`, `acceptance` and `ci`, and `test` running envtest.
-    - [ ] The scenario passes with `just acceptance`, and a hand-applied
+    - [x] The scenario passes with `just acceptance`, and a hand-applied
       Application shows its Deployment with
       `kubectl get deploy -l katamaran.io/application=<name>`.
-    - [ ] `just test` runs the unit and envtest tests, and they pass.
-    - [ ] An undefined step fails `just acceptance`.
-    - [ ] `just ci` runs lint, tests and acceptance on a fresh cluster, and
+    - [x] `just test` runs the unit and envtest tests, and they pass.
+    - [x] An undefined step fails `just acceptance`.
+    - [x] `just ci` runs lint, tests and acceptance on a fresh cluster, and
       passes.
 
 ## Step 2 — Several components, default replicas, environment

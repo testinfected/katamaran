@@ -2,7 +2,6 @@ Feature: Deploy components
   Each component of an Application becomes a Deployment, named after the
   component, that runs its image.
 
-  @wip
   Scenario: A component becomes a Deployment
     When the application developer applies the Application:
       """yaml

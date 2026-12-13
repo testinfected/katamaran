@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-13T05:48:58Z" }
+generated: { by: agent/claude, at: "2026-12-13T17:53:15Z" }
 status: draft
 ---
 
@@ -91,22 +91,6 @@ package.
 2. **Terminal output:** a CLI would use the charm.sh libraries, like the
    manager's logs, which are to use Charm's `log` (step 1.3 of spec
    `0001`).
-
-## Testing
-
-1. **Assertions and waits:** tests with only the standard library are
-   verbose, and envtest tests and acceptance steps mostly wait for the
-   cluster to reach a state. Gomega without Ginkgo is the library to
-   consider, for its matchers and its `Eventually` and `Consistently`, with
-   go-cmp for struct diffs and our own helpers on top, in the glossary's
-   terms. testify or a thin layer of our own are the alternatives. To decide
-   at the start of step 1.4 of spec `0001`.
-2. **Ginkgo, considered and left out:** it would be a second BDD layer next
-   to the Gherkin fixtures run by Godog, replaces the structure of `go test`
-   with nested closures, and needs its own CLI for its best features. Plain
-   `go test` covers the rest with `TestMain`, `t.Cleanup`, subtests and
-   `-run`. To reconsider only if envtest suites grow into many ordered
-   scenarios with shared setup.
 
 ## Delivery
 

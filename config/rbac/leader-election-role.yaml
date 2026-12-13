@@ -1,0 +1,47 @@
+# Leader election among the manager's replicas, in its own namespace
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: katamaran-leader-election
+  namespace: katamaran-system
+  labels:
+    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/component: manager
+rules:
+  - apiGroups:
+      - coordination.k8s.io
+    resources:
+      - leases
+    verbs:
+      - get
+      - list
+      - watch
+      - create
+      - update
+      - patch
+      - delete
+  - apiGroups:
+      - ""
+      - events.k8s.io
+    resources:
+      - events
+    verbs:
+      - create
+      - patch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: katamaran-leader-election
+  namespace: katamaran-system
+  labels:
+    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/component: manager
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: katamaran-leader-election
+subjects:
+  - kind: ServiceAccount
+    name: katamaran-manager
+    namespace: katamaran-system

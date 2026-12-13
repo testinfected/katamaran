@@ -18,7 +18,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
+	"github.com/testinfected/katamaran/api/v1alpha1"
+	"github.com/testinfected/katamaran/internal/application"
 	"github.com/testinfected/katamaran/internal/logging"
+	"github.com/testinfected/katamaran/internal/scheme"
 )
 
 func main() {
@@ -45,6 +48,7 @@ type options struct {
 	logLevel    logging.Level
 	healthAddr  string
 	metricsAddr string
+	leaderElect bool
 }
 
 func parse(args []string, out io.Writer) (options, error) {
@@ -56,6 +60,7 @@ func parse(args []string, out io.Writer) (options, error) {
 	flags.Var(&o.logLevel, "log-level", "lowest `level` logged: debug, info, warn or error")
 	flags.StringVar(&o.healthAddr, "health-probe-bind-address", ":8081", "`address` of the /healthz and /readyz endpoints")
 	flags.StringVar(&o.metricsAddr, "metrics-bind-address", ":8080", "`address` of the /metrics endpoint, or 0 to disable it")
+	flags.BoolVar(&o.leaderElect, "leader-elect", false, "elect a leader among the replicas of the manager, so only one reconciles")
 	return o, flags.Parse(args)
 }
 
@@ -87,13 +92,23 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, config fu
 	if err != nil {
 		return fmt.Errorf("failed to load the Kubernetes configuration: %w", err)
 	}
+	scheme, err := scheme.New()
+	if err != nil {
+		return err
+	}
 	mgr, err := ctrl.NewManager(cfg, ctrl.Options{
+		Scheme:                 scheme,
 		Logger:                 logger,
 		HealthProbeBindAddress: o.healthAddr,
 		Metrics:                metricsserver.Options{BindAddress: o.metricsAddr},
+		LeaderElection:         o.leaderElect,
+		LeaderElectionID:       "manager." + v1alpha1.Group,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to create the manager: %w", err)
+	}
+	if err := (&application.Reconciler{Client: mgr.GetClient()}).SetupWithManager(mgr); err != nil {
+		return fmt.Errorf("failed to set up the Application controller: %w", err)
 	}
 	if err := mgr.AddHealthzCheck("ping", healthz.Ping); err != nil {
 		return err

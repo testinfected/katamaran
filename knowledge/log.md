@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T04:49:03Z]: Updated concept `conventions/repository.md`. — The manager and its manifests exist.
+* **Update** [2026-12-13T04:49:03Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Images are loaded into Kind through Podman, not kind.local.
 * **Update** [2026-12-13T04:32:30Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — What the first acceptance cluster showed: systemd scope, network variable, kernel modules, kubeconfig.
 * **Update** [2026-12-13T04:30:02Z]: Updated concept `conventions/definition-of-done.md`. — Refined before the first implementation step.
 * **Update** [2026-12-13T04:19:51Z]: Updated concept `conventions/repository.md`. — Tool versions are pinned.

@@ -232,21 +232,20 @@ The `config/` manifests are plain YAML
   release.
 
 **New `just` recipes**, each added by the step that needs it: `generate`
-(`controller-gen`), `test` (unit and envtest), `cluster` and
-`cluster-delete` (Kind on Podman), `deploy` (`ko apply` of `config/`),
-`acceptance` (Godog).
+(`controller-gen`), `test` (unit and envtest), `cluster` and `cluster-delete`
+(Kind on Podman), `build`, `deploy` (`ko resolve` of `config/`), `acceptance`
+(Godog).
 
 **Image build**
 ([ADR-0009](../../knowledge/decisions/0009-images-with-ko-and-podman.md)):
 `ko` builds the manager image from the Go module without a Dockerfile. The
 manager Deployment in `config/manager/` references it as
-`ko://github.com/testinfected/katamaran/cmd/katamaran`, and `deploy` runs
-`ko apply` with `KO_DOCKER_REPO=kind.local`, which builds, loads into Kind and
-applies in one go. Kind runs on Podman, IPv4 only: the nodes run on an IPv4-only
-Podman network of our own, and the Kind configuration sets
-`networking.ipFamily: ipv4` and `kubeProxyMode: nftables`. The first step that
-creates a cluster checks that `kind.local` loads through Podman; if not, it
-falls back to `ko build --tarball` and `kind load image-archive`.
+`ko://github.com/testinfected/katamaran/cmd/katamaran`. `deploy` runs
+`ko resolve` into Podman, loads the image into Kind with `podman save` and
+`kind load image-archive`, and applies the resolved manifests. Kind runs on
+Podman, IPv4 only: the nodes run on an IPv4-only Podman network of our own,
+and the Kind configuration sets `networking.ipFamily: ipv4` and
+`kubeProxyMode: nftables`.
 
 ## Decisions
 

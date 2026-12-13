@@ -20,11 +20,12 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Decision | Proposal | Needed by |
 | --- | --- | --- |
 | Refine the definition of done, as ADR-0002 requires before the first implementation step | Go linter: `golangci-lint`, pinned in mise. Coverage: no target, the scenarios and the tests at each level decide. API compatibility: not checked while the API is `v1alpha1`. Kubernetes versions: one, per ADR-0006 | step 1 |
-| Versions of `controller-runtime` and `k8s.io/api` | The latest `controller-runtime` release and the `k8s.io/*` modules it requires; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1 |
-| How the acceptance suite is kept out of `go test ./...` | A build tag, `acceptance`, set by `just acceptance` | step 1 |
-| Namespace of a scenario | A fresh namespace per scenario, named `kat-` plus a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1 |
+| Versions of `controller-runtime` and `k8s.io/api` | The latest `controller-runtime` release, v0.25.3, and the `k8s.io/*` modules it requires, v0.37; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1.3 |
+| How the acceptance suite is kept out of `go test ./...` | A build tag, `acceptance`, set by `just acceptance` | step 1.4 |
+| Namespace of a scenario | A fresh namespace per scenario, named `kat-` plus a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
 | Image of the pod that calls a component by name | `curlimages/curl`, pinned by version and loaded into Kind | step 3 |
 | Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
+| Logging | `logr` over `log/slog` with Charm's `log` (`charm.land/log/v2`) as the handler: JSON in the cluster, text locally; ADR-0012 | step 1.3 |
 | When the GitHub Actions workflow is added | When the repository is hosted on GitHub, not in this spec; `just ci` is ready from step 1 | — |
 
 ## Steps
@@ -41,54 +42,74 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 
 ## Step 1 — Walking skeleton: one component becomes a Deployment
 
-The thinnest path through every layer: an Application with one `stateless`
-component, applied on a Kind cluster, becomes a Deployment.
+The thinnest path through every layer, built in sub-steps that each give a
+result to see: the cluster, then a manager that runs on it, then a healthy
+manager, then an Application with one `stateless` component that becomes a
+Deployment.
 
 - **Covers:** the first story; the criterion "each component becomes a
   Deployment named after the component, running its image with its
   replicas"; scenario *A component becomes a Deployment* of
   [`deploy-components.feature`](fixtures/deploy-components.feature).
-- **Changes:**
-  - **Definition of done:** refined with the decisions above, through okf.
-  - **Tools:** `golangci-lint` pinned in mise; `just lint` also runs it.
-  - **Module:** `controller-runtime` and the `k8s.io/*` modules in `go.mod`.
-  - **API:** `api/v1alpha1` with `Application`, `Component` and
-    `StatelessProperties` holding `image` and `replicas`, enough for the
-    scenario; `controller-gen` generates DeepCopy and the CRD into
-    `config/crd/`.
-  - **Rendering:** `internal/component/stateless` renders a Deployment with
-    the final selector labels; unit-tested.
-  - **Controller:** `internal/application` applies the Deployment with
-    server-side apply, field manager `katamaran`, and the Application as
-    controller owner; RBAC markers; envtest test.
-  - **Manager:** `cmd/katamaran` with leader election, probes and metrics.
-  - **Manifests:** `config/rbac/` and `config/manager/`, the image as
-    `ko://github.com/testinfected/katamaran/cmd/katamaran`.
-  - **Acceptance harness:** `test/acceptance` with Godog in strict mode,
-    reading `specs/*/fixtures/`, skipping `@wip`; a namespace per scenario;
-    the steps of the scenario; a dump of the Application, its events and
-    resources, and the controller's logs on failure.
-  - **Recipes:** `generate`, `test`, `cluster`, `cluster-delete`, `deploy`,
-    `acceptance` and `ci`.
 - **Depends on:** —
-- **Done when:**
-  - [x] 1.1 **Cluster:** `just cluster` creates a Kind cluster on rootless
+- **Sub-steps:**
+  - [x] **1.1 Cluster.** `just cluster` creates a Kind cluster on rootless
     Podman, on an IPv4-only network of our own, with kube-proxy in
     `nftables` mode, at the node image matching `k8s.io/api`;
     `just cluster-delete` removes it.
     - [x] No `kind` network with IPv6 is created: the network variable is
       the one the Podman provider reads, or ADR-0009 is corrected.
     - [x] Whether `iptable_nat` is needed is known, and ADR-0009 says so.
-  - [ ] 1.2 **Deploy:** `just deploy` builds the manager with `ko`, loads it
-    into Kind through `kind.local` (or the fallback of ADR-0009, recorded
-    there) and applies `config/`; the manager pod is ready.
-  - [ ] 1.3 **Feature:** the scenario passes with `just acceptance`, and a
-    hand-applied Application shows its Deployment with
-    `kubectl get deploy -l katamaran.io/application=<name>`.
-  - [ ] `just test` runs the unit and envtest tests, and they pass.
-  - [ ] `just ci` runs lint, tests and acceptance on a fresh cluster, and
-    passes.
-  - [ ] An undefined step fails `just acceptance`.
+    - [x] The definition of done is refined with the decisions above,
+      through okf.
+  - [x] **1.2 Skeleton manager.** A `katamaran` binary that reports its
+    version and waits for termination, deployed on the cluster.
+    - **Changes:** `cmd/katamaran` reads its version, commit and whether the
+      tree was modified from the Go build information, prints them at
+      start, prints them and exits with `--version`, and stops on `SIGTERM`;
+      `config/manager/` with the Namespace, ServiceAccount and Deployment,
+      the image as `ko://github.com/testinfected/katamaran/cmd/katamaran`;
+      `golangci-lint` pinned in mise and run by `just lint`; recipes
+      `build`, `test` and `deploy`.
+    - [x] `just build` then `bin/katamaran --version` prints the version.
+    - [x] `just deploy` builds the image with `ko`, loads it into Kind
+      through Podman (ADR-0009: `kind.local` looks for Docker) and applies
+      `config/manager/`; the manager pod runs, and `kubectl logs` shows its
+      version.
+    - [x] Deleting the pod stops the manager at once, on `SIGTERM`.
+  - [ ] **1.3 Health and logging.** The manager is a `controller-runtime`
+    manager, with probes and structured logs.
+    - **Changes:** `controller-runtime` and the `k8s.io/*` modules in
+      `go.mod`; the manager serves `/healthz` and `/readyz`, used by the
+      Deployment's probes, and metrics; logs go through `logr` to `log/slog`
+      with Charm's `log` handler, JSON in the cluster and text locally, the
+      level set by a flag; ADR-0012 records the logging choice.
+    - [ ] The manager pod becomes Ready through its readiness probe.
+    - [ ] `/healthz`, `/readyz` and `/metrics` answer through
+      `kubectl port-forward`.
+    - [ ] `kubectl logs` shows one JSON line per event, the first with the
+      version and commit; run locally, the logs are text.
+  - [ ] **1.4 First scenario.** The scenario passes.
+    - **Changes:** `api/v1alpha1` with `Application`, `Component` and
+      `StatelessProperties` holding `image` and `replicas`, enough for the
+      scenario; `controller-gen` generates DeepCopy and the CRD into
+      `config/crd/`; `internal/component/stateless` renders a Deployment
+      with the final selector labels, unit-tested;
+      `internal/application` applies it with server-side apply, field
+      manager `katamaran`, and the Application as controller owner, with
+      RBAC markers into `config/rbac/` and an envtest test; the acceptance
+      harness in `test/acceptance`, with Godog in strict mode, reading
+      `specs/*/fixtures/`, skipping `@wip`, a namespace per scenario, the
+      steps of the scenario, and a dump of the Application, its events and
+      resources and the manager's logs on failure; recipes `generate`,
+      `acceptance` and `ci`, and `test` running envtest.
+    - [ ] The scenario passes with `just acceptance`, and a hand-applied
+      Application shows its Deployment with
+      `kubectl get deploy -l katamaran.io/application=<name>`.
+    - [ ] `just test` runs the unit and envtest tests, and they pass.
+    - [ ] An undefined step fails `just acceptance`.
+    - [ ] `just ci` runs lint, tests and acceptance on a fresh cluster, and
+      passes.
 
 ## Step 2 — Several components, default replicas, environment
 

@@ -3,8 +3,8 @@
 This repository holds Katamaran, an Open Application Model (OAM) runtime for
 Kubernetes, similar to KubeVela. It is a clean-slate implementation: not 100%
 compatible with KubeVela, it keeps the good parts with a much cleaner
-implementation and a modernized feature set (ADR-0003). There is no code yet;
-the project is in analysis and design.
+implementation and a modernized feature set (ADR-0003). The code is starting:
+spec `0001-application-components` is in progress.
 
 ## Where things are
 

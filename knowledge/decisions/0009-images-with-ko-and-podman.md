@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T04:32:30Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:49:03Z" }
 status: draft
 ---
 
@@ -44,8 +44,13 @@ We will build the manager image with **`ko`**, and run containers with
 - The manifests in `config/` reference the manager image as
   `ko://github.com/testinfected/katamaran/cmd/katamaran`. `ko resolve`
   produces the install file of a release; `ko apply` deploys to a cluster.
-- For the acceptance tests, `KO_DOCKER_REPO=kind.local` loads the image
-  into the Kind cluster.
+- For the acceptance tests, `ko resolve` builds the image into Podman
+  (`KO_DOCKER_REPO=ko.local`, with `DOCKER_HOST` on Podman's socket); the
+  image is saved with `podman save` and loaded with
+  `kind load image-archive`, then the resolved manifests are applied. `ko`'s
+  `kind.local` and `kind load docker-image` aren't used: they look for
+  Docker, and pick it whenever its daemon runs, even with the Podman
+  provider set.
 - Kind runs on Podman, with `KIND_EXPERIMENTAL_PROVIDER=podman` set by
   mise for the project.
 - The acceptance cluster is IPv4 only: its nodes run on a Podman network of
@@ -70,9 +75,10 @@ We will build the manager image with **`ko`**, and run containers with
   Katamaran is pure Go, CUE's evaluator included.
 - Contributors learn `ko://` references and `KO_DOCKER_REPO`.
 - Kind's Podman provider is experimental: a Kind or Podman upgrade may break
-  the acceptance cluster. If `kind.local` doesn't load images through
-  Podman, `ko build --tarball` followed by `kind load image-archive` does
-  the same. Which one works is checked when the image is first loaded.
+  the acceptance cluster.
+- Loading the image takes three tools instead of `ko apply` alone, inside
+  the `deploy` recipe, and needs Podman's socket (`podman.socket`) to be
+  active.
 - Rootless Podman needs the user's systemd service to delegate the `cpu`,
   `cpuset`, `io`, `memory` and `pids` controllers, on each machine that runs
   the acceptance tests. A desktop session may start programs in a slice

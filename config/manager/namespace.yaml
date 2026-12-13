@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: katamaran-system
+  labels:
+    app.kubernetes.io/name: katamaran
+    pod-security.kubernetes.io/enforce: restricted

@@ -19,10 +19,19 @@ kubeconfig := justfile_directory() / "katamaran-kind.kubeconfig"
 _:
     just --list
 
-# Lint the knowledge bundle
+# Lint the knowledge bundle and the Go code
 lint:
     okf validate knowledge --strict
     rumdl check knowledge
+    golangci-lint run
+
+# Build the manager binary into bin/
+build: bin-dir
+    go build -o {{ bin_dir }}/katamaran ./cmd/katamaran
+
+# Run the tests
+test:
+    go test ./...
 
 # Install a tool binary
 install tool version: bin-dir
@@ -56,3 +65,17 @@ cluster:
 cluster-delete:
     kind delete cluster --kubeconfig {{ kubeconfig }}
     ! podman network exists ${KIND_EXPERIMENTAL_PODMAN_NETWORK} || podman network rm ${KIND_EXPERIMENTAL_PODMAN_NETWORK}
+
+# Build the manager image with ko, load it into the Kind cluster and deploy it
+deploy:
+    export KUBECONFIG={{ kubeconfig }}
+    # ko's kind.local and kind load docker-image look for Docker: build into Podman, then load an archive (ADR-0009)
+    manifests=$(DOCKER_HOST=unix://${XDG_RUNTIME_DIR}/podman/podman.sock KO_DOCKER_REPO=ko.local ko resolve -f config/manager)
+    archive=$(mktemp --suffix=.tar)
+    trap 'rm -f "${archive}"' EXIT
+    for image in $(echo "${manifests}" | sed -n 's/^ *image: \(ko\.local\/.*\)$/\1/p' | sort -u); do
+        podman save --quiet --format docker-archive -o "${archive}" "${image}"
+        kind load image-archive "${archive}"
+    done
+    echo "${manifests}" | kubectl apply -f -
+    kubectl -n katamaran-system rollout status deployment/katamaran-manager --timeout=120s

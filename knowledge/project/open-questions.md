@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-12T04:30:32Z" }
+generated: { by: agent/claude, at: "2026-12-13T03:50:32Z" }
 status: draft
 ---
 
@@ -66,8 +66,8 @@ choice, and the question is removed
 The API group is `katamaran.io`
 ([ADR-0004](../decisions/0004-api-group.md)).
 
-1. **Versions:** which version to start at, and whether to plan a
-   conversion path to other versions.
+1. **Versions:** the API starts at `v1alpha1`. Is a conversion path to
+   later versions planned, and from which version on?
 2. **Groups:** do all resources stay in `katamaran.io`, or are some split
    into more specific groups later?
 

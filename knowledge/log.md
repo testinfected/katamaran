@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T03:52:50Z]: Updated concept `domain/glossary.md`. — Added Properties for spec 0001.
+* **Update** [2026-12-13T03:50:32Z]: Updated concept `project/open-questions.md`. — The API starts at v1alpha1.
 * **Update** [2026-12-13T03:41:01Z]: Updated concept `domain/glossary.md`. — Added Component, Component type and stateless for milestone M1.
 * **Update** [2026-12-13T03:29:21Z]: Updated concept `conventions/repository.md`. — kubebuilder removed from the tools.
 * **Update** [2026-12-13T03:29:21Z]: Updated concept `decisions/0005-controller-runtime.md`. — kubebuilder is no longer installed.

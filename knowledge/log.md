@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T21:28:17Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The CI workflow caches Go and the tools of bin/.
 * **Update** [2026-12-13T21:19:37Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — shellcheck checks the shell of the workflows.
 * **Update** [2026-12-13T21:17:04Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The CI workflow, the runner setup and actionlint.
 * **Update** [2026-12-13T21:08:51Z]: Updated concept `decisions/0014-license-under-apache-2.md`. — A NOTICE file names the copyright holder.

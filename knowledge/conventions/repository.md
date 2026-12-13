@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-13T04:18:45Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:19:51Z" }
 status: stable
 ---
 
@@ -35,7 +35,10 @@ There is no application code yet. The operator is built on
   the `toolchain` line pins the exact release. mise, the `go` command and
   `setup-go` in CI all use the `toolchain` line, so changing it changes the
   toolchain everywhere. `ko` builds images with that same toolchain.
-- Other versions in `mise.toml` are to be pinned rather than `latest`.
+- Every other version in `mise.toml` is pinned, never `latest`, so laptops and
+  CI use the same tools
+  ([ADR-0011](../decisions/0011-ci-with-just-and-mise.md)). Upgrading a tool is
+  a change of its own, checked with `just lint` and the tests.
 - **just** runs the tasks. The CI pipeline is a set of `just` recipes that run
   the same way on a laptop and in CI, where GitHub Actions only installs mise
   and calls a recipe ([ADR-0011](../decisions/0011-ci-with-just-and-mise.md)).

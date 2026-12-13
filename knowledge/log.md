@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T04:19:51Z]: Updated concept `conventions/repository.md`. — Tool versions are pinned.
 * **Update** [2026-12-13T04:18:45Z]: Updated concept `conventions/repository.md`. — CI follows ADR-0011.
 * **Update** [2026-12-13T04:18:45Z]: Updated concept `decisions/0010-release-with-goreleaser.md`. — CI is chosen in ADR-0011.
 * **Creation** [2026-12-13T04:18:45Z]: Documented concept `decisions/0011-ci-with-just-and-mise.md` (ADR-0011: CI with just and mise). — Proposed: CI as just recipes, GitHub Actions as a wrapper.

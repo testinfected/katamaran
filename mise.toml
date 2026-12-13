@@ -1,14 +1,14 @@
 [tools]
-"github:okf-memory/okf-agent-memory" = "latest"
-just = "latest"
-rumdl = "latest"
-vale = "latest"
+"github:okf-memory/okf-agent-memory" = "0.9.0"
+just = "1.59.0"
+rumdl = "0.3.8"
+vale = "3.29.0"
 # Kubernetes tooling (Go itself comes from go.mod, see [settings])
-kind = "latest"
-kubectl = "latest"
-ko = "latest"
+kind = "0.33.0"
+kubectl = "1.37.4"
+ko = "0.19.1"
 # Runs the Serena MCP server (uvx)
-uv = "latest"
+uv = "0.13.14"
 
 [settings]
 # Read the Go version from go.mod

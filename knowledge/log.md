@@ -2,6 +2,9 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T20:19:35Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — One package per domain concept, with its steps and examples.
+* **Update** [2026-12-13T20:11:59Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Step groups are unexported.
+* **Update** [2026-12-13T20:10:20Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Steps are grouped in one struct per domain concept.
 * **Update** [2026-12-13T19:14:54Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The cluster module: create, delete and list.
 * **Update** [2026-12-13T19:11:52Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The cluster is a --cluster recipe argument.
 * **Update** [2026-12-13T19:09:04Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — just ci runs on a cluster of its own.

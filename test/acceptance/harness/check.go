@@ -1,12 +1,12 @@
 //go:build acceptance
 
-package acceptance
+package harness
 
 import (
 	"errors"
 	"time"
 
-	. "github.com/onsi/gomega"
+	"github.com/onsi/gomega"
 )
 
 // How long a step waits for the cluster to reach the state it expects, and
@@ -19,9 +19,9 @@ const (
 // failure is a failed Gomega assertion in a step.
 type failure string
 
-// check runs assertions with a Gomega whose failures become the step's
+// Check runs assertions with a Gomega whose failures become the step's
 // error, so a step reads like a test (ADR-0013).
-func check(assertions func(g Gomega)) (err error) {
+func Check(assertions func(g gomega.Gomega)) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			f, ok := r.(failure)
@@ -31,15 +31,15 @@ func check(assertions func(g Gomega)) (err error) {
 			err = errors.New(string(f))
 		}
 	}()
-	assertions(NewGomega(func(message string, _ ...int) {
+	assertions(gomega.NewGomega(func(message string, _ ...int) {
 		panic(failure(message))
 	}))
 	return nil
 }
 
-// eventually checks that assertions pass within the step timeout.
-func eventually(assertions func(g Gomega)) error {
-	return check(func(g Gomega) {
-		g.Eventually(assertions).WithTimeout(timeout).WithPolling(interval).Should(Succeed())
+// Eventually checks that assertions pass within the step timeout.
+func Eventually(assertions func(g gomega.Gomega)) error {
+	return Check(func(g gomega.Gomega) {
+		g.Eventually(assertions).WithTimeout(timeout).WithPolling(interval).Should(gomega.Succeed())
 	})
 }

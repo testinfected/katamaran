@@ -75,3 +75,33 @@ func TestDeploymentSelectsPodsWithKatamaranLabelsOnly(t *testing.T) {
 		"katamaran.io/component":   "web",
 	}))
 }
+
+func TestContainerHasTheEnvironmentOfTheComponent(t *testing.T) {
+	g := NewWithT(t)
+	mailer := v1alpha1.Component{
+		Name: "mailer",
+		Type: v1alpha1.ComponentTypeStateless,
+		Properties: v1alpha1.StatelessProperties{
+			Image: "registry.example.com/mailer:1.4",
+			Env: []v1alpha1.EnvVar{
+				{Name: "SMTP_HOST", Value: "smtp.example.com"},
+				{Name: "SMTP_PORT", Value: "587"},
+			},
+		},
+	}
+
+	d := stateless.Deployment("shop", "demo", mailer)
+
+	g.Expect(d.Spec.Template.Spec.Containers[0].Env).To(HaveExactElements(
+		And(HaveField("Name", HaveValue(Equal("SMTP_HOST"))), HaveField("Value", HaveValue(Equal("smtp.example.com")))),
+		And(HaveField("Name", HaveValue(Equal("SMTP_PORT"))), HaveField("Value", HaveValue(Equal("587")))),
+	))
+}
+
+func TestContainerHasNoEnvironmentWhenNotGiven(t *testing.T) {
+	g := NewWithT(t)
+
+	d := stateless.Deployment("shop", "demo", web(nil))
+
+	g.Expect(d.Spec.Template.Spec.Containers[0].Env).To(BeEmpty())
+}

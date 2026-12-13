@@ -109,26 +109,41 @@ func newNamespace(t *testing.T) string {
 	return ns.Name
 }
 
+// shop returns an Application named shop with the components, in
+// namespace ns.
+func shop(ns string, components ...v1alpha1.Component) *v1alpha1.Application {
+	return &v1alpha1.Application{
+		Name: "shop", Namespace: ns,
+		Spec: v1alpha1.ApplicationSpec{Components: components},
+	}
+}
+
+// component returns a stateless component that runs image.
+func component(name, image string) v1alpha1.Component {
+	return v1alpha1.Component{
+		Name:       name,
+		Type:       v1alpha1.ComponentTypeStateless,
+		Properties: v1alpha1.StatelessProperties{Image: image},
+	}
+}
+
+// eventuallyGet waits until the object of key exists, and reads it into obj.
+func eventuallyGet(t *testing.T, key client.ObjectKey, obj client.Object) {
+	t.Helper()
+	NewWithT(t).Eventually(func() error { return k8s.Get(t.Context(), key, obj) }).
+		WithTimeout(10 * time.Second).Should(Succeed())
+}
+
 func TestComponentBecomesADeploymentOwnedByTheApplication(t *testing.T) {
 	g := NewWithT(t)
 	ns := newNamespace(t)
-	app := &v1alpha1.Application{
-		Name: "shop", Namespace: ns,
-		Spec: v1alpha1.ApplicationSpec{Components: []v1alpha1.Component{{
-			Name: "web",
-			Type: v1alpha1.ComponentTypeStateless,
-			Properties: v1alpha1.StatelessProperties{
-				Image:    "nginx:1.27",
-				Replicas: ptr.To[int32](2),
-			},
-		}}},
-	}
+	web := component("web", "nginx:1.27")
+	web.Properties.Replicas = ptr.To[int32](2)
+	app := shop(ns, web)
 	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
 
 	var deployment apps.Deployment
-	g.Eventually(func() error {
-		return k8s.Get(t.Context(), client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
-	}).WithTimeout(10 * time.Second).Should(Succeed())
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
 
 	g.Expect(deployment.Spec.Replicas).To(HaveValue(BeEquivalentTo(2)))
 	g.Expect(deployment.Spec.Template.Spec.Containers).To(HaveExactElements(
@@ -146,22 +161,41 @@ func TestComponentBecomesADeploymentOwnedByTheApplication(t *testing.T) {
 	)))
 }
 
+func TestEachComponentBecomesItsOwnDeployment(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"), component("mailer", "registry.example.com/mailer:1.4"))
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+
+	g.Eventually(func(g Gomega) {
+		var list apps.DeploymentList
+		g.Expect(k8s.List(t.Context(), &list, client.InNamespace(ns))).To(Succeed())
+		g.Expect(list.Items).To(ConsistOf(
+			And(HaveField("Name", "web"), HaveField("Spec.Template.Spec.Containers", HaveExactElements(HaveField("Image", "nginx:1.27")))),
+			And(HaveField("Name", "mailer"), HaveField("Spec.Template.Spec.Containers", HaveExactElements(HaveField("Image", "registry.example.com/mailer:1.4")))),
+		))
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+}
+
+func TestReplicasDefaultToOne(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"))
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+
+	g.Expect(app.Spec.Components[0].Properties.Replicas).To(HaveValue(BeEquivalentTo(1)))
+	var deployment apps.Deployment
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
+	g.Expect(deployment.Spec.Replicas).To(HaveValue(BeEquivalentTo(1)))
+}
+
 func TestDeploymentChangedByHandIsReconciled(t *testing.T) {
 	g := NewWithT(t)
 	ns := newNamespace(t)
-	app := &v1alpha1.Application{
-		Name: "shop", Namespace: ns,
-		Spec: v1alpha1.ApplicationSpec{Components: []v1alpha1.Component{{
-			Name:       "web",
-			Type:       v1alpha1.ComponentTypeStateless,
-			Properties: v1alpha1.StatelessProperties{Image: "nginx:1.27"},
-		}}},
-	}
-	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+	g.Expect(k8s.Create(t.Context(), shop(ns, component("web", "nginx:1.27")))).To(Succeed())
 	key := client.ObjectKey{Namespace: ns, Name: "web"}
 	var deployment apps.Deployment
-	g.Eventually(func() error { return k8s.Get(t.Context(), key, &deployment) }).
-		WithTimeout(10 * time.Second).Should(Succeed())
+	eventuallyGet(t, key, &deployment)
 
 	deployment.Spec.Template.Spec.Containers[0].Image = "nginx:1.26"
 	g.Expect(k8s.Update(t.Context(), &deployment)).To(Succeed())

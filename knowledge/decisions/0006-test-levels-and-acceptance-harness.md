@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0006: Test levels and acceptance harness"
 description: "Katamaran is tested at three levels: unit tests, integration tests with envtest, and acceptance tests on a Kind cluster written as Gherkin fixtures and run with Godog, with our own step definitions and cluster setup in just recipes."
 tags: [adr, testing, sdd, kubernetes]
-generated: { by: agent/claude, at: "2026-12-13T04:08:51Z" }
+generated: { by: agent/claude, at: "2026-12-13T20:19:35Z" }
 status: draft
 ---
 
@@ -70,9 +70,13 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   install the manifests. The tests only read the kubeconfig, so they run on
   any cluster.
 - Acceptance tests never run against a cluster that isn't dedicated to them.
-- The step definitions live in one shared package, `test/acceptance`,
-  grouped by domain in files such as `application_steps.go`. Steps are
-  shared across specs, and the suite reads the fixtures from
+- The step definitions live under `test/acceptance`, in one package per
+  domain concept, such as `test/acceptance/application`. Each holds the
+  `Steps` of its concept, which registers them, and the `examples` that
+  read its Gherkin tables: one example per row, with the rules on the
+  columns and their conversion. The packages share the state of the
+  scenario, such as its namespace, through `test/acceptance/harness`. Steps
+  are shared across specs, and the suite reads the fixtures from
   `specs/*/fixtures/`.
 - Godog runs in strict mode: an undefined or pending step fails the run.
 - Scenarios not built yet are tagged `@wip` and skipped. The step of

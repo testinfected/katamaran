@@ -222,10 +222,10 @@ The `config/` manifests are plain YAML
 **Acceptance harness**, as decided in
 [ADR-0006](../../knowledge/decisions/0006-test-levels-and-acceptance-harness.md):
 
-- **Where steps live:** one shared package, `test/acceptance`, with step
-  definitions grouped by domain in files such as `application_steps.go` and
-  `resource_steps.go`. Steps are worded with the glossary's terms and
-  shared across specs. Godog reads the fixtures from `specs/*/fixtures/`.
+- **Where steps live:** under `test/acceptance`, one package per domain concept,
+  such as `application` and `deployment`, with its steps and the examples of its
+  tables, over a shared `harness`. Steps are worded with the glossary's terms
+  and shared across specs. Godog reads the fixtures from `specs/*/fixtures/`.
 - **Undefined steps fail the run:** Godog runs in strict mode.
 - **Scenarios not built yet** are tagged `@wip` and skipped. Each step of
   `tasks.md` removes the tag from the scenarios it makes pass.

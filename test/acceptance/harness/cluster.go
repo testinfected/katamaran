@@ -1,11 +1,10 @@
 //go:build acceptance
 
-package acceptance
+package harness
 
 import (
 	"fmt"
 
-	"k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -14,16 +13,19 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/apiutil"
 )
 
-// cluster is the acceptance cluster, seen as a user sees it: Applications
+// Cluster is the acceptance cluster, seen as a user sees it: Applications
 // are read and written as plain YAML, without Katamaran's Go types.
-type cluster struct {
-	client    client.Client
-	dynamic   dynamic.Interface
-	clientset kubernetes.Interface
-	mapper    meta.RESTMapper
+type Cluster struct {
+	// Client reads and writes the built-in Kubernetes types.
+	Client client.Client
+	// Dynamic reads and writes any resource as plain YAML.
+	Dynamic dynamic.Interface
+	// Clientset reads events and logs.
+	Clientset kubernetes.Interface
 }
 
-func connect(kubeconfig string) (*cluster, error) {
+// Connect connects to the cluster of a kubeconfig file.
+func Connect(kubeconfig string) (*Cluster, error) {
 	cfg, err := clientcmd.BuildConfigFromFlags("", kubeconfig)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read kubeconfig %s: %w", kubeconfig, err)
@@ -48,5 +50,5 @@ func connect(kubeconfig string) (*cluster, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &cluster{client: c, dynamic: dyn, clientset: clientset, mapper: mapper}, nil
+	return &Cluster{Client: c, Dynamic: dyn, Clientset: clientset}, nil
 }

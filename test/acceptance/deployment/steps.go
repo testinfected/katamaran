@@ -1,0 +1,61 @@
+//go:build acceptance
+
+// Package deployment holds the acceptance steps on the Deployments Katamaran
+// creates.
+package deployment
+
+import (
+	"context"
+
+	"github.com/cucumber/godog"
+	. "github.com/onsi/gomega"
+	apps "k8s.io/api/apps/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+
+	"github.com/testinfected/katamaran/test/acceptance/harness"
+)
+
+// Steps are the steps on Deployments.
+type Steps struct {
+	*harness.Scenario
+}
+
+// Register registers the steps for a scenario.
+func (s Steps) Register(sc *godog.ScenarioContext) {
+	sc.Step(`^the Deployments are:$`, s.expectDeployments)
+	sc.Step(`^the container of the Deployment "([^"]*)" has the environment:$`, s.expectEnvironment)
+}
+
+// expectDeployments checks that the Deployments of the scenario's namespace
+// are those of the table, on the columns it has.
+func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error {
+	examples, err := newExamples(table)
+	if err != nil {
+		return err
+	}
+	return harness.Eventually(func(g Gomega) {
+		var list apps.DeploymentList
+		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(examples.of(list.Items)).To(ConsistOf(examples.expected()))
+	})
+}
+
+// expectEnvironment checks that the container of a Deployment has exactly
+// the environment variables of the table, with their name and value.
+func (s Steps) expectEnvironment(ctx context.Context, name string, table *godog.Table) error {
+	want, err := harness.ReadTable(table)
+	if err != nil {
+		return err
+	}
+	return harness.Eventually(func(g Gomega) {
+		var deployment apps.Deployment
+		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
+		containers := deployment.Spec.Template.Spec.Containers
+		g.Expect(containers).To(HaveLen(1))
+		got := make([]map[string]string, 0, len(containers[0].Env))
+		for _, env := range containers[0].Env {
+			got = append(got, map[string]string{"name": env.Name, "value": env.Value})
+		}
+		g.Expect(got).To(ConsistOf(want.Rows))
+	})
+}

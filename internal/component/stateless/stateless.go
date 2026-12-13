@@ -23,13 +23,23 @@ func Deployment(application, namespace string, c v1alpha1.Component) *apps.Deplo
 			WithSpec(core.PodSpec().
 				WithContainers(core.Container().
 					WithName(c.Name).
-					WithImage(c.Properties.Image))))
+					WithImage(c.Properties.Image).
+					WithEnv(env(c.Properties.Env)...))))
 	if c.Properties.Replicas != nil {
 		spec.WithReplicas(*c.Properties.Replicas)
 	}
 	return apps.Deployment(c.Name, namespace).
 		WithLabels(labels).
 		WithSpec(spec)
+}
+
+// env returns the environment variables of the container, in their order.
+func env(vars []v1alpha1.EnvVar) []*core.EnvVarApplyConfiguration {
+	env := make([]*core.EnvVarApplyConfiguration, 0, len(vars))
+	for _, v := range vars {
+		env = append(env, core.EnvVar().WithName(v.Name).WithValue(v.Value))
+	}
+	return env
 }
 
 func selector(application, component string) map[string]string {

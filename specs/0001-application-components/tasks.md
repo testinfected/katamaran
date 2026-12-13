@@ -35,7 +35,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | --- | --- | --- |
 | 0 | Task breakdown | done |
 | 1 | Walking skeleton: one component becomes a Deployment | done |
-| 2 | Several components, default replicas, environment | todo |
+| 2 | Several components, default replicas, environment | done |
 | 3 | Ports become a Service | todo |
 | 4 | Reject invalid Applications | todo |
 | 5 | Leave foreign resources alone | todo |
@@ -129,10 +129,10 @@ Deployment.
     container's environment.
 - **Depends on:** step 1.
 - **Done when:**
-  - [ ] The three scenarios pass, and their `@wip` tags are removed.
-  - [ ] `kubectl get application <name> -o yaml` shows `replicas: 1` when it
+  - [x] The three scenarios pass, and their `@wip` tags are removed.
+  - [x] `kubectl get application <name> -o yaml` shows `replicas: 1` when it
     was left out.
-  - [ ] `just ci` passes.
+  - [x] `just ci` passes.
 
 ## Step 3 — Ports become a Service
 

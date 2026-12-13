@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/cucumber/godog"
+
+	"github.com/testinfected/katamaran/test/acceptance/harness"
 )
 
 func TestFixtures(t *testing.T) {
@@ -17,7 +19,7 @@ func TestFixtures(t *testing.T) {
 	if kubeconfig == "" {
 		t.Fatal("KUBECONFIG is not set: run the acceptance tests with `just acceptance`, on the dedicated Kind cluster")
 	}
-	c, err := connect(kubeconfig)
+	c, err := harness.Connect(kubeconfig)
 	if err != nil {
 		t.Fatal(err)
 	}

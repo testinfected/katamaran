@@ -59,8 +59,27 @@ type StatelessProperties struct {
 	// Image is the container image to run.
 	Image string `json:"image"`
 
-	// Replicas is the number of pods to run.
+	// Replicas is the number of pods to run, 1 unless given.
 	//
 	// +optional
+	// +kubebuilder:default=1
 	Replicas *int32 `json:"replicas,omitempty"`
+
+	// Env are the environment variables of the container.
+	//
+	// +optional
+	// +listType=map
+	// +listMapKey=name
+	Env []EnvVar `json:"env,omitempty"`
+}
+
+// EnvVar is an environment variable of a container.
+type EnvVar struct {
+	// Name is the name of the variable.
+	Name string `json:"name"`
+
+	// Value is the value of the variable, empty unless given.
+	//
+	// +optional
+	Value string `json:"value,omitempty"`
 }

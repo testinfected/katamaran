@@ -21,7 +21,6 @@ Feature: Deploy components
       | name | image      | replicas |
       | web  | nginx:1.27 | 2        |
 
-  @wip
   Scenario: Each component becomes its own Deployment
     When the application developer applies the Application "shop" with the components:
       | name   | type      | image                           | replicas |
@@ -32,7 +31,6 @@ Feature: Deploy components
       | web    | nginx:1.27                      | 2        |
       | mailer | registry.example.com/mailer:1.4 | 1        |
 
-  @wip
   Scenario: Replicas default to one
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      |
@@ -41,7 +39,6 @@ Feature: Deploy components
       | name | image      | replicas |
       | web  | nginx:1.27 | 1        |
 
-  @wip
   Scenario: Environment variables are set on the container
     When the application developer applies the Application:
       """yaml

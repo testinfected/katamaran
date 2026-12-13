@@ -60,11 +60,32 @@ spec:
                         Properties are the values the component gives to the parameters of its
                         type.
                       properties:
+                        env:
+                          description: Env are the environment variables of the container.
+                          items:
+                            description: EnvVar is an environment variable of a container.
+                            properties:
+                              name:
+                                description: Name is the name of the variable.
+                                type: string
+                              value:
+                                description: Value is the value of the variable, empty
+                                  unless given.
+                                type: string
+                            required:
+                            - name
+                            type: object
+                          type: array
+                          x-kubernetes-list-map-keys:
+                          - name
+                          x-kubernetes-list-type: map
                         image:
                           description: Image is the container image to run.
                           type: string
                         replicas:
-                          description: Replicas is the number of pods to run.
+                          default: 1
+                          description: Replicas is the number of pods to run, 1 unless
+                            given.
                           format: int32
                           type: integer
                       required:

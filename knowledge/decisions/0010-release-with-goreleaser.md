@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0010: Release with GoReleaser"
 description: "Releases are cut on a vX.Y.Z tag by GoReleaser from CI: ko resolve builds the image and the install file, and GoReleaser adds the changelog, checksums, cosign signatures and the GitHub release, and later the CLI binaries."
 tags: [adr, release, build]
-generated: { by: agent/claude, at: "2026-12-13T04:15:57Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:18:45Z" }
 status: draft
 ---
 
@@ -50,7 +50,8 @@ version tag `vX.Y.Z`:
   release with `install.yaml` attached.
 - When a `katamaran` CLI exists, its binaries are built and archived by the
   same GoReleaser configuration.
-- Releases run from CI, not from a laptop.
+- Releases run from CI, not from a laptop
+  ([ADR-0011](0011-ci-with-just-and-mise.md)).
 - It is set up for M1's first release, not before.
 
 ## Consequences
@@ -61,13 +62,13 @@ version tag `vX.Y.Z`:
   for the acceptance tests and for a release are resolved the same way.
 - GoReleaser and cosign are installed with mise, and the release needs
   registry and signing credentials in CI.
-- Releases depend on CI, which isn't chosen yet.
+- Releases depend on CI ([ADR-0011](0011-ci-with-just-and-mise.md)), and
+  can be rehearsed locally with `goreleaser release --snapshot`.
 
 ## Open questions
 
 1. **Registry:** `ghcr.io`, if the code is hosted on GitHub, or another
    registry?
-2. **CI:** which CI runs the release, and the tests before it?
-3. **Version bumps:** is the next version chosen by hand when tagging, or
+2. **Version bumps:** is the next version chosen by hand when tagging, or
    derived from the Conventional Commits by a tool such as `svu` or
    release-please?

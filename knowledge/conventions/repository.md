@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-13T04:09:07Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:18:45Z" }
 status: stable
 ---
 
@@ -36,8 +36,9 @@ There is no application code yet. The operator is built on
   `setup-go` in CI all use the `toolchain` line, so changing it changes the
   toolchain everywhere. `ko` builds images with that same toolchain.
 - Other versions in `mise.toml` are to be pinned rather than `latest`.
-- **just** runs the tasks. The pipeline is to be a set of `just` recipes that
-  run the same way on a laptop and in CI.
+- **just** runs the tasks. The CI pipeline is a set of `just` recipes that run
+  the same way on a laptop and in CI, where GitHub Actions only installs mise
+  and calls a recipe ([ADR-0011](../decisions/0011-ci-with-just-and-mise.md)).
 - **Podman** runs containers, Kind's nodes included, rather than Docker. It
   is installed with the system, not by mise, and runs rootless
   ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).

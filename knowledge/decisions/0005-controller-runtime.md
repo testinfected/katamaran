@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0005: Build on controller-runtime"
 description: "Katamaran is a Go operator built on controller-runtime used directly, with controller-gen and envtest as tools, a layout of our own and plain YAML deployment manifests, without the Kubebuilder scaffold."
 tags: [adr, implementation, go, kubernetes]
-generated: { by: agent/claude, at: "2026-12-12T04:30:33Z" }
+generated: { by: agent/claude, at: "2026-12-13T03:29:21Z" }
 status: draft
 ---
 
@@ -73,8 +73,8 @@ idempotent reconciliation, owner references, status conditions and envtest.
 - Multi-cluster delivery can later build on `multicluster-runtime`.
 - If a `katamaran` CLI needs typed clients, code-generator can be added
   alongside; it doesn't need a different runtime.
-- The `kubebuilder` tool in `mise.toml` is no longer needed to build
-  Katamaran.
+- The `kubebuilder` tool is not needed to build Katamaran, and is not
+  installed.
 - Plain YAML is simple to read, review and apply with `kubectl`, and is what
   `controller-gen` produces. Variations between environments, such as the
   image tag or the namespace, need another means than overlays or values.

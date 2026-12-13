@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-13
+
+* **Update** [2026-12-13T03:29:21Z]: Updated concept `conventions/repository.md`. — kubebuilder removed from the tools.
+* **Update** [2026-12-13T03:29:21Z]: Updated concept `decisions/0005-controller-runtime.md`. — kubebuilder is no longer installed.
+
 ## 2026-12-12
 
 * **Update** [2026-12-12T04:49:48Z]: Updated concept `conventions/definition-of-done.md`. — Acceptance tests as Godog fixtures on Kind, integration tests with envtest.

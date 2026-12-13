@@ -3,8 +3,7 @@
 just = "latest"
 rumdl = "latest"
 vale = "latest"
-# Go operator toolchain (Go itself comes from go.mod, see [settings])
-kubebuilder = "latest"
+# Kubernetes tooling (Go itself comes from go.mod, see [settings])
 kind = "latest"
 kubectl = "latest"
 # Runs the Serena MCP server (uvx)

@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-12T04:23:50Z" }
+generated: { by: agent/claude, at: "2026-12-13T03:29:21Z" }
 status: stable
 ---
 
@@ -28,7 +28,7 @@ There is no application code yet. The operator is to be built on
 
 - **mise** installs every tool listed in `mise.toml`: the agent tooling
   (okf, just, rumdl, Vale, and uv for Serena) and the Kubernetes tooling
-  (Go, kubebuilder, kind, kubectl). Run `mise install` after cloning.
+  (Go, kind, kubectl). Run `mise install` after cloning.
 - **Go** comes from `go.mod`: the `go` line sets the language version, and
   the `toolchain` line pins the exact release. mise, the `go` command and
   `setup-go` in CI all use the `toolchain` line, so changing it changes the

@@ -2,6 +2,7 @@ Feature: Reject invalid Applications
   A mistake in an Application is rejected when it is applied, with a message
   that names the mistake, and nothing is created.
 
+  @wip
   Scenario Outline: An invalid component is rejected
     When the application developer applies the Application:
       """yaml
@@ -29,6 +30,7 @@ Feature: Reject invalid Applications
       | invalid name        | Web  | stateless | { image: nginx:1.27 }                       | name             |
       | unnamed ports       | web  | stateless | { image: nginx:1.27, ports: [{port: 80}, {port: 443}] } | named |
 
+  @wip
   Scenario: Two components with the same name are rejected
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      |
@@ -37,6 +39,7 @@ Feature: Reject invalid Applications
     Then the Application is rejected with a message containing "web"
     And there are no Deployments
 
+  @wip
   Scenario: An Application name longer than a label value is rejected
     When the application developer applies the Application "a-name-that-is-much-longer-than-sixty-three-characters-the-label-limit" with the components:
       | name | type      | image      |

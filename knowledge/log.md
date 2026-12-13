@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T04:15:57Z]: Updated concept `project/open-questions.md`. — Distribution points to ADR-0010.
+* **Creation** [2026-12-13T04:15:57Z]: Documented concept `decisions/0010-release-with-goreleaser.md` (ADR-0010: Release with GoReleaser). — Proposed: releases with GoReleaser and ko.
 * **Update** [2026-12-13T04:12:15Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The acceptance cluster is IPv4 only, with kube-proxy in nftables mode.
 * **Update** [2026-12-13T04:09:07Z]: Updated concept `project/open-questions.md`. — Implementation and distribution follow the ADRs of spec 0001's plan.
 * **Update** [2026-12-13T04:09:07Z]: Updated concept `conventions/repository.md`. — Layout, ko and Podman from the plan of spec 0001.

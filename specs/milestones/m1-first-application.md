@@ -55,10 +55,14 @@ The specs of the milestone, in the order they are built.
 
 ## Release points
 
-- After `0003`: a first alpha release, installed on a cluster with the plain
-  YAML manifests
-  ([ADR-0005](../../knowledge/decisions/0005-controller-runtime.md)). How they
-  are shipped is an [open question](../../knowledge/project/open-questions.md).
+- After `0003`: a first alpha release, `v0.1.0-alpha.1`, cut with GoReleaser
+  ([ADR-0010](../../knowledge/decisions/0010-release-with-goreleaser.md)).
+  It ships the manager image and an `install.yaml` resolved by `ko` from the
+  plain YAML manifests
+  ([ADR-0005](../../knowledge/decisions/0005-controller-runtime.md),
+  [ADR-0009](../../knowledge/decisions/0009-images-with-ko-and-podman.md)).
+  Setting up the release is part of the milestone; its registry and CI are
+  open questions of ADR-0010.
 
 ## Out of scope
 

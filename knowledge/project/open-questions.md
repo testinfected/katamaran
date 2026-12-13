@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-13T03:50:32Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:09:07Z" }
 status: draft
 ---
 
@@ -73,15 +73,20 @@ The API group is `katamaran.io`
 
 ## Implementation
 
-The operator is built on `controller-runtime`, without the Kubebuilder
-scaffold ([ADR-0005](../decisions/0005-controller-runtime.md)). Its layout
-and deployment manifests are open questions of that ADR.
+The operator is built on `controller-runtime`, without the Kubebuilder scaffold,
+with a layout of its own ([ADR-0005](../decisions/0005-controller-runtime.md)).
+Resources are written with server-side apply
+([ADR-0007](../decisions/0007-write-resources-with-server-side-apply.md)),
+Applications are validated by the CRD schema until definitions exist
+([ADR-0008](../decisions/0008-validate-with-the-crd-schema.md)), and the image
+is built with `ko` ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
 
 ## Delivery
 
 1. **Distribution:** the deployment manifests are plain YAML
-   ([ADR-0005](../decisions/0005-controller-runtime.md)). Are they shipped
-   as one install file per release, and is a Helm chart wanted on top for
-   people who install that way?
+   ([ADR-0005](../decisions/0005-controller-runtime.md)), and `ko resolve`
+   turns them into one install file per release
+   ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)). Is a Helm
+   chart wanted on top for people who install that way?
 2. **Tracker:** where are the steps of a spec synced to, if anywhere
    ([ADR-0002](../decisions/0002-spec-driven-development-workflow.md))?

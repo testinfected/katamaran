@@ -6,9 +6,14 @@ vale = "latest"
 # Kubernetes tooling (Go itself comes from go.mod, see [settings])
 kind = "latest"
 kubectl = "latest"
+ko = "latest"
 # Runs the Serena MCP server (uvx)
 uv = "latest"
 
 [settings]
 # Read the Go version from go.mod
 idiomatic_version_file_enable_tools = ["go"]
+
+[env]
+# Kind runs its nodes on Podman rather than Docker (ADR-0009)
+KIND_EXPERIMENTAL_PROVIDER = "podman"

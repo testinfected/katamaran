@@ -98,7 +98,7 @@ spec:
 | The resources created for a component are owned by the Application, labelled with its Application and component, and select their pods with Katamaran's labels only. | `fixtures/deploy-components.feature` |
 | A component that declares ports gets a Service named after the component, exposing those ports. | `fixtures/expose-ports.feature` |
 | A component without ports gets no Service. | `fixtures/expose-ports.feature` |
-| An Application with an unknown type, a missing image, a duplicate component name or an invalid port is rejected when applied, and nothing is created. | `fixtures/reject-invalid-applications.feature` |
+| An Application with an unknown type, a missing image, a duplicate component name, an invalid port, several ports not all named, or a name longer than 63 characters is rejected when applied, and nothing is created. | `fixtures/reject-invalid-applications.feature` |
 | A Deployment or Service that Katamaran didn't create is left unchanged, even when its name is the one a component would use. | `fixtures/leave-foreign-resources.feature` |
 
 ## Out of scope

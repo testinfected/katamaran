@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-13T03:29:21Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:09:07Z" }
 status: stable
 ---
 
@@ -20,23 +20,29 @@ status: stable
 | `.mcp.json` | MCP servers for agents: okf-memory and Serena |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |
 
-There is no application code yet. The operator is to be built on
-`controller-runtime`, with a layout of our own
+There is no application code yet. The operator is built on
+`controller-runtime`, with a layout of our own, organised around the domain:
+`cmd/`, `api/`, `internal/`, `config/` and `test/acceptance/`
 ([ADR-0005](../decisions/0005-controller-runtime.md)).
 
 ## Tools
 
 - **mise** installs every tool listed in `mise.toml`: the agent tooling
   (okf, just, rumdl, Vale, and uv for Serena) and the Kubernetes tooling
-  (Go, kind, kubectl). Run `mise install` after cloning.
+  (Go, kind, kubectl, ko). Run `mise install` after cloning. mise also
+  sets `KIND_EXPERIMENTAL_PROVIDER=podman` for the project.
 - **Go** comes from `go.mod`: the `go` line sets the language version, and
   the `toolchain` line pins the exact release. mise, the `go` command and
   `setup-go` in CI all use the `toolchain` line, so changing it changes the
-  toolchain everywhere. Container images that build Go are kept on the same
-  minor version.
+  toolchain everywhere. `ko` builds images with that same toolchain.
 - Other versions in `mise.toml` are to be pinned rather than `latest`.
 - **just** runs the tasks. The pipeline is to be a set of `just` recipes that
   run the same way on a laptop and in CI.
+- **Podman** runs containers, Kind's nodes included, rather than Docker. It
+  is installed with the system, not by mise, and runs rootless
+  ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
+- **ko** builds the manager image from the Go module, without a Dockerfile
+  ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
 - **okf** reads, changes and validates the knowledge bundle.
 - **Serena** gives agents semantic code navigation and editing through the
   Go language server: find symbols, references and implementations, and

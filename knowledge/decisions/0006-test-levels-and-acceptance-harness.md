@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0006: Test levels and acceptance harness"
 description: "Katamaran is tested at three levels: unit tests, integration tests with envtest, and acceptance tests on a Kind cluster written as Gherkin fixtures and run with Godog, with our own step definitions and cluster setup in just recipes."
 tags: [adr, testing, sdd, kubernetes]
-generated: { by: agent/claude, at: "2026-12-12T04:49:48Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:08:51Z" }
 status: draft
 ---
 
@@ -70,6 +70,17 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   install the manifests. The tests only read the kubeconfig, so they run on
   any cluster.
 - Acceptance tests never run against a cluster that isn't dedicated to them.
+- The step definitions live in one shared package, `test/acceptance`,
+  grouped by domain in files such as `application_steps.go`. Steps are
+  shared across specs, and the suite reads the fixtures from
+  `specs/*/fixtures/`.
+- Godog runs in strict mode: an undefined or pending step fails the run.
+- Scenarios not built yet are tagged `@wip` and skipped. The step of
+  `tasks.md` that makes a scenario pass removes its tag.
+- One Kubernetes version is tested for now: the minor version of the
+  `k8s.io/api` module in `go.mod`, which envtest also uses, with the
+  matching pinned Kind node image.
+- Kind runs on Podman ([ADR-0009](0009-images-with-ko-and-podman.md)).
 
 ## Consequences
 
@@ -91,7 +102,5 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
 
 ## Open questions
 
-1. **Kubernetes versions:** which versions are tested, through which Kind
-   node images?
-2. **Where steps live:** in one shared package, or next to each spec with a
-   shared core?
+1. **Supported Kubernetes versions:** which range is supported and tested
+   from the first release on, and through which Kind node images?

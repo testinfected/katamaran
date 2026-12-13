@@ -2,6 +2,13 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T04:09:07Z]: Updated concept `project/open-questions.md`. — Implementation and distribution follow the ADRs of spec 0001's plan.
+* **Update** [2026-12-13T04:09:07Z]: Updated concept `conventions/repository.md`. — Layout, ko and Podman from the plan of spec 0001.
+* **Update** [2026-12-13T04:08:51Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Steps, strict mode, @wip, Kubernetes version and Podman settled with the plan of spec 0001.
+* **Update** [2026-12-13T04:08:51Z]: Updated concept `decisions/0005-controller-runtime.md`. — Layout settled with the plan of spec 0001.
+* **Creation** [2026-12-13T04:08:39Z]: Documented concept `decisions/0009-images-with-ko-and-podman.md` (ADR-0009: Images with ko, containers with Podman). — Proposed with the plan of spec 0001.
+* **Creation** [2026-12-13T04:08:39Z]: Documented concept `decisions/0008-validate-with-the-crd-schema.md` (ADR-0008: Validate Applications with the CRD schema). — Proposed with the plan of spec 0001.
+* **Creation** [2026-12-13T04:08:39Z]: Documented concept `decisions/0007-write-resources-with-server-side-apply.md` (ADR-0007: Write resources with server-side apply). — Proposed with the plan of spec 0001.
 * **Update** [2026-12-13T03:52:50Z]: Updated concept `domain/glossary.md`. — Added Properties for spec 0001.
 * **Update** [2026-12-13T03:50:32Z]: Updated concept `project/open-questions.md`. — The API starts at v1alpha1.
 * **Update** [2026-12-13T03:41:01Z]: Updated concept `domain/glossary.md`. — Added Component, Component type and stateless for milestone M1.

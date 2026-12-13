@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-13T04:49:03Z" }
+generated: { by: agent/claude, at: "2026-12-13T05:51:18Z" }
 status: stable
 ---
 
@@ -48,6 +48,9 @@ configures `golangci-lint`, which `just lint` runs.
   ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
 - **ko** builds the manager image from the Go module, without a Dockerfile
   ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
+- **gotestsum** runs the Go tests for `just test`, printing each test as a
+  sentence made from its name (`--format testdox`), so tests are named as
+  sentences about behaviour.
 - **okf** reads, changes and validates the knowledge bundle.
 - **Serena** gives agents semantic code navigation and editing through the
   Go language server: find symbols, references and implementations, and

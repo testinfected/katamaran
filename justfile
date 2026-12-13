@@ -29,9 +29,13 @@ lint:
 build: bin-dir
     go build -o {{ bin_dir }}/katamaran ./cmd/katamaran
 
-# Run the tests
-test:
-    go test ./...
+# Run the tests, one sentence per test
+test *args:
+    gotestsum --format testdox -- {{ args }} ./...
+
+# Run the manager locally against the Kind cluster, with text logs
+run *args:
+    KUBECONFIG={{ kubeconfig }} go run ./cmd/katamaran --log-format=text {{ args }}
 
 # Install a tool binary
 install tool version: bin-dir

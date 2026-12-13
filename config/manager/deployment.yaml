@@ -28,6 +28,23 @@ spec:
         - name: manager
           # Built and resolved to a digest by ko (ADR-0009)
           image: ko://github.com/testinfected/katamaran/cmd/katamaran
+          args:
+            - --log-format=json
+          ports:
+            - name: metrics
+              containerPort: 8080
+            - name: health
+              containerPort: 8081
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            periodSeconds: 5
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

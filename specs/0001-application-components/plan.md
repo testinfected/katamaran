@@ -170,7 +170,8 @@ For component `web` of Application `shop`:
 
 `cmd/katamaran` wires a `controller-runtime` manager with leader election,
 health and readiness probes and metrics, and registers the controller. It
-watches all namespaces.
+watches all namespaces. It logs through `logr` over `log/slog` with Charm's
+`log` ([ADR-0012](../../knowledge/decisions/0012-logging.md)).
 
 ## Integration points
 
@@ -275,3 +276,5 @@ Extracted from this plan:
   after.
 - [ADR-0009](../../knowledge/decisions/0009-images-with-ko-and-podman.md):
   `ko` for images, Podman for containers.
+- [ADR-0012](../../knowledge/decisions/0012-logging.md), extracted while
+  building: logging.

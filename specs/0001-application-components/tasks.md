@@ -20,12 +20,13 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Decision | Proposal | Needed by |
 | --- | --- | --- |
 | Refine the definition of done, as ADR-0002 requires before the first implementation step | Go linter: `golangci-lint`, pinned in mise. Coverage: no target, the scenarios and the tests at each level decide. API compatibility: not checked while the API is `v1alpha1`. Kubernetes versions: one, per ADR-0006 | step 1 |
-| Versions of `controller-runtime` and `k8s.io/api` | The latest `controller-runtime` release, v0.25.3, and the `k8s.io/*` modules it requires, v0.37; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1.3 |
+| Versions of `controller-runtime` and `k8s.io/api` | Decided: `controller-runtime` v0.25.3 and the `k8s.io/*` modules it requires, v0.37; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1.3 |
 | How the acceptance suite is kept out of `go test ./...` | A build tag, `acceptance`, set by `just acceptance` | step 1.4 |
 | Namespace of a scenario | A fresh namespace per scenario, named `kat-` plus a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
 | Image of the pod that calls a component by name | `curlimages/curl`, pinned by version and loaded into Kind | step 3 |
 | Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
-| Logging | `logr` over `log/slog` with Charm's `log` (`charm.land/log/v2`) as the handler: JSON in the cluster, text locally; ADR-0012 | step 1.3 |
+| Logging | Decided: ADR-0012 | step 1.3 |
+| Assertions and waits in tests | Gomega without Ginkgo, go-cmp for struct diffs, our own helpers on top ([open questions](../../knowledge/project/open-questions.md)) | step 1.4 |
 | When the GitHub Actions workflow is added | When the repository is hosted on GitHub, not in this spec; `just ci` is ready from step 1 | — |
 
 ## Steps
@@ -77,32 +78,32 @@ Deployment.
       `config/manager/`; the manager pod runs, and `kubectl logs` shows its
       version.
     - [x] Deleting the pod stops the manager at once, on `SIGTERM`.
-  - [ ] **1.3 Health and logging.** The manager is a `controller-runtime`
+  - [x] **1.3 Health and logging.** The manager is a `controller-runtime`
     manager, with probes and structured logs.
     - **Changes:** `controller-runtime` and the `k8s.io/*` modules in
       `go.mod`; the manager serves `/healthz` and `/readyz`, used by the
       Deployment's probes, and metrics; logs go through `logr` to `log/slog`
       with Charm's `log` handler, JSON in the cluster and text locally, the
       level set by a flag; ADR-0012 records the logging choice.
-    - [ ] The manager pod becomes Ready through its readiness probe.
-    - [ ] `/healthz`, `/readyz` and `/metrics` answer through
+    - [x] The manager pod becomes Ready through its readiness probe.
+    - [x] `/healthz`, `/readyz` and `/metrics` answer through
       `kubectl port-forward`.
-    - [ ] `kubectl logs` shows one JSON line per event, the first with the
+    - [x] `kubectl logs` shows one JSON line per event, the first with the
       version and commit; run locally, the logs are text.
   - [ ] **1.4 First scenario.** The scenario passes.
-    - **Changes:** `api/v1alpha1` with `Application`, `Component` and
+    - **Changes:** leader election, with its Role for leases, now that there is
+      a controller to elect; `api/v1alpha1` with `Application`, `Component` and
       `StatelessProperties` holding `image` and `replicas`, enough for the
       scenario; `controller-gen` generates DeepCopy and the CRD into
-      `config/crd/`; `internal/component/stateless` renders a Deployment
-      with the final selector labels, unit-tested;
-      `internal/application` applies it with server-side apply, field
-      manager `katamaran`, and the Application as controller owner, with
-      RBAC markers into `config/rbac/` and an envtest test; the acceptance
-      harness in `test/acceptance`, with Godog in strict mode, reading
-      `specs/*/fixtures/`, skipping `@wip`, a namespace per scenario, the
-      steps of the scenario, and a dump of the Application, its events and
-      resources and the manager's logs on failure; recipes `generate`,
-      `acceptance` and `ci`, and `test` running envtest.
+      `config/crd/`; `internal/component/stateless` renders a Deployment with
+      the final selector labels, unit-tested; `internal/application` applies it
+      with server-side apply, field manager `katamaran`, and the Application as
+      controller owner, with RBAC markers into `config/rbac/` and an envtest
+      test; the acceptance harness in `test/acceptance`, with Godog in strict
+      mode, reading `specs/*/fixtures/`, skipping `@wip`, a namespace per
+      scenario, the steps of the scenario, and a dump of the Application, its
+      events and resources and the manager's logs on failure; recipes
+      `generate`, `acceptance` and `ci`, and `test` running envtest.
     - [ ] The scenario passes with `just acceptance`, and a hand-applied
       Application shows its Deployment with
       `kubectl get deploy -l katamaran.io/application=<name>`.

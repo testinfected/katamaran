@@ -2,6 +2,11 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T05:51:18Z]: Updated concept `conventions/repository.md`. — gotestsum runs the tests.
+* **Update** [2026-12-13T05:48:58Z]: Updated concept `project/open-questions.md`. — Ginkgo considered and left out.
+* **Update** [2026-12-13T05:45:51Z]: Updated concept `project/open-questions.md`. — Assertion library to consider for the tests.
+* **Creation** [2026-12-13T05:20:02Z]: Documented concept `decisions/0012-logging.md` (ADR-0012: Logging). — Proposed with step 1.3 of spec 0001.
+* **Update** [2026-12-13T05:13:35Z]: Updated concept `project/open-questions.md`. — Kong and charm.sh to consider for the command line.
 * **Update** [2026-12-13T04:49:03Z]: Updated concept `conventions/repository.md`. — The manager and its manifests exist.
 * **Update** [2026-12-13T04:49:03Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Images are loaded into Kind through Podman, not kind.local.
 * **Update** [2026-12-13T04:32:30Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — What the first acceptance cluster showed: systemd scope, network variable, kernel modules, kubeconfig.

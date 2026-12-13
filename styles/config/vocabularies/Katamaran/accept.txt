@@ -8,3 +8,6 @@ Kubebuilder
 Godog
 Podman
 GoReleaser
+gotestsum
+Gomega
+Ginkgo

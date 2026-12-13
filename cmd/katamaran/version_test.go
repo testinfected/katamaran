@@ -5,24 +5,24 @@ import (
 	"testing"
 )
 
-func TestVersionOf(t *testing.T) {
+func TestVersionIsReadFromBuildInfo(t *testing.T) {
 	tests := []struct {
 		name string
 		info debug.BuildInfo
 		want string
 	}{
 		{
-			name: "tagged release",
+			name: "of a tagged release",
 			info: buildInfo("v0.1.0", "0123456789abcdef0123", "false"),
 			want: "v0.1.0 (commit 0123456789ab)",
 		},
 		{
-			name: "modified tree",
+			name: "of a modified tree",
 			info: buildInfo("v0.0.0-20261213040000-0123456789ab+dirty", "0123456789abcdef0123", "true"),
 			want: "v0.0.0-20261213040000-0123456789ab+dirty (commit 0123456789ab, modified)",
 		},
 		{
-			name: "no VCS information",
+			name: "without VCS information",
 			info: debug.BuildInfo{Main: debug.Module{Version: "(devel)"}},
 			want: "(devel)",
 		},

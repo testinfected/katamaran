@@ -1,0 +1,72 @@
+---
+status: planned        # planned → in-progress → done
+target: —              # target release, or — when not set
+estimate: — d          # most probable (optimistic–pessimistic), in person-days
+---
+
+# M1 — First application
+
+## Goal
+
+An application developer deploys an Application made of components on a
+Kubernetes cluster, sees whether it is running, and changes or removes it
+with one resource.
+
+## Scope
+
+The scope as a user sees it. Nothing is set in stone: these are working
+assumptions, revised as the specs are written.
+
+| Feature | Content |
+| --- | --- |
+| Application of components | An Application lists components; each component uses the built-in `stateless` type and gets its workload created. |
+| Application status | The Application reports whether it and each of its components are ready, with standard conditions. |
+| Application lifecycle | Changing an Application updates its workloads; removing a component or the Application removes what was created for it. |
+
+## Component type
+
+M1 has one built-in component type, `stateless`: a long-running container
+whose replicas are interchangeable.
+
+- **Parameters:** `image`, `ports`, `replicas` and `env`, and nothing more
+  until a fixture needs it.
+- **Creates:** a Deployment, and a Kubernetes Service when `ports` are given.
+  A component with ports is a server; one without is a worker. The role is a
+  parameter, not a type.
+- **Reference:** a component names it with `type: stateless`, leaving room
+  for a version later
+  ([open questions](../../knowledge/project/open-questions.md)).
+- **Family:** the name is about state, not role, so later types follow the
+  Kubernetes workload kinds: `stateful`, `task`, `scheduled-task`.
+- **Temporary in Go:** `stateless` is written in Go for M1. When definitions
+  arrive, it becomes the first definition written in CUE, and M1's
+  fixtures must pass unchanged.
+- **From KubeVela:** it covers both `webservice` and `worker`.
+
+## Specs
+
+The specs of the milestone, in the order they are built.
+
+| Spec | Value delivered | Depends on | Status |
+| --- | --- | --- | --- |
+| `0001-application-components` | An Application deploys its components with the built-in `stateless` type. | — | to write |
+| `0002-application-status` | The application developer sees whether the Application and its components are ready. | `0001` | to write |
+| `0003-application-lifecycle` | The application developer changes or removes components and the cluster follows. | `0001` | to write |
+
+## Release points
+
+- After `0003`: a first alpha release, installed on a cluster with the plain
+  YAML manifests
+  ([ADR-0005](../../knowledge/decisions/0005-controller-runtime.md)). How they
+  are shipped is an [open question](../../knowledge/project/open-questions.md).
+
+## Out of scope
+
+- Other component types: `stateful`, `task`, `scheduled-task`.
+- Component definitions written by platform developers, and the CUE template
+  shape: a built-in type comes first, so the API and the reconciliation can
+  be settled before the definition model. Definitions are the likely next
+  milestone.
+- Traits and policies.
+- Versioning and composition of components.
+- Multi-cluster delivery and workflow steps.

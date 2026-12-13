@@ -37,7 +37,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | 1 | Walking skeleton: one component becomes a Deployment | done |
 | 2 | Several components, default replicas, environment | done |
 | 3 | Ports become a Service | done |
-| 4 | Reject invalid Applications | todo |
+| 4 | Reject invalid Applications | done |
 | 5 | Leave foreign resources alone | todo |
 | 6 | Close the feature | todo |
 
@@ -173,13 +173,13 @@ Deployment.
     check the rejection message and that nothing was created.
 - **Depends on:** step 3, for ports.
 - **Done when:**
-  - [ ] Every example of the scenario outline and both other scenarios
+  - [x] Every example of the scenario outline and both other scenarios
     pass, and their `@wip` tags are removed.
-  - [ ] `kubectl apply` of an invalid Application prints a message naming
+  - [x] `kubectl apply` of an invalid Application prints a message naming
     the mistake.
-  - [ ] `kubectl explain application.spec.components.properties` documents
+  - [x] `kubectl explain application.spec.components.properties` documents
     every property.
-  - [ ] `just ci` passes.
+  - [x] `just ci` passes.
 
 ## Step 5 — Leave foreign resources alone
 

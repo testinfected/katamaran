@@ -9,6 +9,7 @@ import (
 //
 // +kubebuilder:object:root=true
 // +kubebuilder:resource:categories=katamaran
+// +kubebuilder:validation:XValidation:rule="size(self.metadata.name) <= 63",message="the name of an Application must be at most 63 characters, as it becomes a label value"
 type Application struct {
 	meta.TypeMeta   `json:",inline"`
 	meta.ObjectMeta `json:"metadata,omitempty"`
@@ -29,14 +30,24 @@ type ApplicationList struct {
 
 // ApplicationSpec describes an application.
 type ApplicationSpec struct {
-	// Components are the parts of the application that run on the cluster.
+	// Components are the parts of the application that run on the cluster,
+	// each with a name of its own.
+	//
+	// +listType=map
+	// +listMapKey=name
+	// +kubebuilder:validation:MinItems=1
+	// +kubebuilder:validation:MaxItems=64
 	Components []Component `json:"components"`
 }
 
 // Component is one part of an Application that runs on the cluster. It names
 // a component type and gives the values of its parameters.
 type Component struct {
-	// Name names the component, and the resources created for it.
+	// Name names the component, and the resources created for it: a DNS
+	// label of lowercase letters, digits and dashes, starting with a letter.
+	//
+	// +kubebuilder:validation:MaxLength=63
+	// +kubebuilder:validation:Pattern=`^[a-z]([-a-z0-9]*[a-z0-9])?$`
 	Name string `json:"name"`
 
 	// Type is the component type the component is an instance of.
@@ -48,6 +59,8 @@ type Component struct {
 }
 
 // ComponentType names a component type.
+//
+// +kubebuilder:validation:Enum=stateless
 type ComponentType string
 
 // ComponentTypeStateless is the built-in component type for a long-running
@@ -57,21 +70,26 @@ const ComponentTypeStateless ComponentType = "stateless"
 // StatelessProperties are the properties of a stateless component.
 type StatelessProperties struct {
 	// Image is the container image to run.
+	//
+	// +kubebuilder:validation:MinLength=1
 	Image string `json:"image"`
 
 	// Replicas is the number of pods to run, 1 unless given.
 	//
 	// +optional
 	// +kubebuilder:default=1
+	// +kubebuilder:validation:Minimum=0
 	Replicas *int32 `json:"replicas,omitempty"`
 
 	// Ports are the ports the container listens on. A component with ports
 	// is reachable inside the cluster by its name, through a Service named
-	// after it.
+	// after it. When there are several, each needs a name.
 	//
 	// +optional
 	// +listType=map
 	// +listMapKey=port
+	// +kubebuilder:validation:MaxItems=64
+	// +kubebuilder:validation:XValidation:rule="self.size() <= 1 || self.all(p, has(p.name))",message="ports must all be named when there are several"
 	Ports []Port `json:"ports,omitempty"`
 
 	// Env are the environment variables of the container.
@@ -79,6 +97,7 @@ type StatelessProperties struct {
 	// +optional
 	// +listType=map
 	// +listMapKey=name
+	// +kubebuilder:validation:MaxItems=256
 	Env []EnvVar `json:"env,omitempty"`
 }
 
@@ -86,17 +105,25 @@ type StatelessProperties struct {
 // component on the same number, over TCP.
 type Port struct {
 	// Port is the number of the port, on the container and on the Service.
+	//
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:validation:Maximum=65535
 	Port int32 `json:"port"`
 
-	// Name names the port, unnamed unless given.
+	// Name names the port, unnamed unless given: an IANA service name of
+	// lowercase letters, digits and dashes, as Kubernetes requires.
 	//
 	// +optional
+	// +kubebuilder:validation:MaxLength=15
+	// +kubebuilder:validation:Pattern=`^[a-z0-9]([-a-z0-9]*[a-z0-9])?$`
 	Name string `json:"name,omitempty"`
 }
 
 // EnvVar is an environment variable of a container.
 type EnvVar struct {
 	// Name is the name of the variable.
+	//
+	// +kubebuilder:validation:MinLength=1
 	Name string `json:"name"`
 
 	// Value is the value of the variable, empty unless given.

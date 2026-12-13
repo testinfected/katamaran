@@ -204,6 +204,7 @@ rendering, apply, health) as it comes.
 | `internal/application/` | The `application` controller: flow, ownership check, apply |
 | `internal/component/stateless/` | Rendering of the `stateless` type |
 | `internal/scheme/` | Scheme of the types the manager reads and writes, shared with the envtest tests |
+| `internal/testenv/` | Start of the envtest API server with the CRDs, shared by the envtest tests |
 | `config/crd/` | Generated CRD |
 | `config/rbac/` | Generated ClusterRole; hand-written ServiceAccount and bindings |
 | `config/namespace.yaml` | Hand-written Namespace, applied first |

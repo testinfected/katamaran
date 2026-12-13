@@ -23,6 +23,7 @@ type Steps struct {
 // Register registers the steps for a scenario.
 func (s Steps) Register(sc *godog.ScenarioContext) {
 	sc.Step(`^the Deployments are:$`, s.expectDeployments)
+	sc.Step(`^there are no Deployments$`, s.expectNoDeployments)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the environment:$`, s.expectEnvironment)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the ports:$`, s.expectPorts)
 }
@@ -38,6 +39,17 @@ func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error 
 		var list apps.DeploymentList
 		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
 		g.Expect(examples.Of(list.Items)).To(ConsistOf(examples.Expected()))
+	})
+}
+
+// expectNoDeployments checks that the scenario's namespace has no
+// Deployment. It follows a rejected Application, so there's nothing to wait
+// for.
+func (s Steps) expectNoDeployments(ctx context.Context) error {
+	return harness.Check(func(g Gomega) {
+		var list apps.DeploymentList
+		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(list.Items).To(BeEmpty())
 	})
 }
 

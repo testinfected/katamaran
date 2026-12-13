@@ -7,9 +7,13 @@ package application
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"regexp"
+	"strings"
 
 	"github.com/cucumber/godog"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
@@ -25,15 +29,58 @@ var Resource = schema.GroupVersionResource{Group: "katamaran.io", Version: "v1al
 // developer applies.
 const applicationDeveloper = "application-developer"
 
+// rejectedStep checks that the API server rejected the last Application
+// applied. Any other step after a rejection fails with it.
+var rejectedStep = regexp.MustCompile(`^the Application is rejected with a message containing "([^"]*)"$`)
+
 // Steps are the steps on Applications.
 type Steps struct {
 	*harness.Scenario
+	// rejection is why the API server rejected the last Application
+	// applied, until a step checks it.
+	rejection *error
 }
 
 // Register registers the steps for a scenario.
 func (s Steps) Register(sc *godog.ScenarioContext) {
+	s.rejection = new(error)
 	sc.Step(`^the application developer applies the Application:$`, s.applyDocument)
 	sc.Step(`^the application developer applies the Application "([^"]*)" with the components:$`, s.applyComponents)
+	sc.Step(rejectedStep, s.expectRejection)
+	sc.StepContext().Before(s.failOnRejection)
+	sc.After(s.failOnUncheckedRejection0)
+}
+
+// expectRejection checks that the last Application applied was rejected,
+// with a message containing text.
+func (s Steps) expectRejection(text string) error {
+	rejection := *s.rejection
+	*s.rejection = nil
+	if rejection == nil {
+		return errors.New("the Application was accepted")
+	}
+	if !strings.Contains(rejection.Error(), text) {
+		return fmt.Errorf("the rejection doesn't mention %q: %w", text, rejection)
+	}
+	return nil
+}
+
+// failOnRejection fails a step that follows a rejected Application, unless
+// it checks the rejection, so the step fails with its reason at once.
+func (s Steps) failOnRejection(ctx context.Context, st *godog.Step) (context.Context, error) {
+	if *s.rejection != nil && !rejectedStep.MatchString(st.Text) {
+		return ctx, fmt.Errorf("the Application was rejected: %w", *s.rejection)
+	}
+	return ctx, nil
+}
+
+// failOnUncheckedRejection fails a scenario that ends with a rejection no
+// step checked. A scenario that already failed keeps its own error.
+func (s Steps) failOnUncheckedRejection(ctx context.Context, _ *godog.Scenario, err error) (context.Context, error) {
+	if err == nil && *s.rejection != nil {
+		return ctx, fmt.Errorf("the Application was rejected: %w", *s.rejection)
+	}
+	return ctx, nil
 }
 
 // applyDocument applies the Application of a YAML document.
@@ -79,5 +126,12 @@ func (s Steps) apply(ctx context.Context, name string, app map[string]any) error
 			FieldValidation: meta.FieldValidationStrict,
 			Force:           new(true),
 		})
+	var status apierrors.APIStatus
+	if errors.As(err, &status) {
+		// The API server answered: a step checks the rejection, or fails
+		// with it
+		*s.rejection = err
+		return nil
+	}
 	return err
 }

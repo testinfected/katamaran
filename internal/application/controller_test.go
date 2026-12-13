@@ -2,10 +2,8 @@ package application_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 	"testing"
 	"time"
 
@@ -18,12 +16,12 @@ import (
 	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/envtest"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
 	"github.com/testinfected/katamaran/api/v1alpha1"
 	"github.com/testinfected/katamaran/internal/application"
 	"github.com/testinfected/katamaran/internal/scheme"
+	"github.com/testinfected/katamaran/internal/testenv"
 )
 
 // k8s is a client of the envtest API server, on which the controller runs.
@@ -36,10 +34,7 @@ func TestMain(m *testing.M) {
 // runWithEnvtest runs the tests against an envtest API server, with the
 // controller running on it.
 func runWithEnvtest(m *testing.M) int {
-	if os.Getenv("KUBEBUILDER_ASSETS") == "" {
-		return fail(errors.New("KUBEBUILDER_ASSETS is not set: run the tests with `just test`, which installs envtest"))
-	}
-	cfg, stop, err := startEnvtest()
+	cfg, stop, err := testenv.Start()
 	if err != nil {
 		return fail(err)
 	}
@@ -58,20 +53,6 @@ func runWithEnvtest(m *testing.M) int {
 		return fail(err)
 	}
 	return m.Run()
-}
-
-// startEnvtest starts an API server and etcd, with Katamaran's CRDs
-// installed, and returns how to reach and stop them.
-func startEnvtest() (*rest.Config, func(), error) {
-	env := &envtest.Environment{
-		CRDDirectoryPaths:     []string{filepath.Join("..", "..", "config", "crd")},
-		ErrorIfCRDPathMissing: true,
-	}
-	cfg, err := env.Start()
-	if err != nil {
-		return nil, nil, fmt.Errorf("failed to start envtest: %w", err)
-	}
-	return cfg, func() { _ = env.Stop() }, nil
 }
 
 // startManager runs a manager with the Application controller until ctx is

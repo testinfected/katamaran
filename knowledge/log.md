@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T04:12:15Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The acceptance cluster is IPv4 only, with kube-proxy in nftables mode.
 * **Update** [2026-12-13T04:09:07Z]: Updated concept `project/open-questions.md`. — Implementation and distribution follow the ADRs of spec 0001's plan.
 * **Update** [2026-12-13T04:09:07Z]: Updated concept `conventions/repository.md`. — Layout, ko and Podman from the plan of spec 0001.
 * **Update** [2026-12-13T04:08:51Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Steps, strict mode, @wip, Kubernetes version and Podman settled with the plan of spec 0001.

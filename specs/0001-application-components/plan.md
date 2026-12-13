@@ -241,10 +241,12 @@ The `config/` manifests are plain YAML
 `ko` builds the manager image from the Go module without a Dockerfile. The
 manager Deployment in `config/manager/` references it as
 `ko://github.com/testinfected/katamaran/cmd/katamaran`, and `deploy` runs
-`ko apply` with `KO_DOCKER_REPO=kind.local`, which builds, loads into Kind
-and applies in one go. Kind runs on Podman. The first step that creates a
-cluster checks that `kind.local` loads through Podman; if not, it falls
-back to `ko build --tarball` and `kind load image-archive`.
+`ko apply` with `KO_DOCKER_REPO=kind.local`, which builds, loads into Kind and
+applies in one go. Kind runs on Podman, IPv4 only: the nodes run on an IPv4-only
+Podman network of our own, and the Kind configuration sets
+`networking.ipFamily: ipv4` and `kubeProxyMode: nftables`. The first step that
+creates a cluster checks that `kind.local` loads through Podman; if not, it
+falls back to `ko build --tarball` and `kind load image-archive`.
 
 ## Decisions
 

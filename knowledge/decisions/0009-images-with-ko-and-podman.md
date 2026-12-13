@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T04:08:39Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:12:15Z" }
 status: draft
 ---
 
@@ -48,6 +48,11 @@ We will build the manager image with **`ko`**, and run containers with
   into the Kind cluster.
 - Kind runs on Podman, with `KIND_EXPERIMENTAL_PROVIDER=podman` set by
   mise for the project.
+- The acceptance cluster is IPv4 only: its nodes run on a Podman network of
+  our own without IPv6, named by `KIND_EXPERIMENTAL_PODMAN_NETWORK`, rather
+  than on the dual-stack network Kind creates by default. The Kind
+  configuration sets `networking.ipFamily: ipv4` and
+  `kubeProxyMode: nftables`.
 - `ko` is installed by mise. Podman is installed with the system.
 
 ## Consequences
@@ -63,5 +68,10 @@ We will build the manager image with **`ko`**, and run containers with
   the acceptance cluster. If `kind.local` doesn't load images through
   Podman, `ko build --tarball` followed by `kind load image-archive` does
   the same. Both are checked when the first cluster is created.
-- Rootless Podman needs the cgroup delegation and kernel modules above on
-  each machine that runs the acceptance tests, CI included.
+- Rootless Podman needs the cgroup delegation above on each machine that
+  runs the acceptance tests, CI included. An IPv4-only network and
+  kube-proxy in nftables mode should avoid the IPv6 and legacy iptables
+  kernel modules Kind's rootless documentation asks for; the first cluster
+  shows whether `iptable_nat` is still needed, and whether the network
+  variable is the one the Podman provider reads.
+- IPv6 and dual-stack behaviour isn't tested.

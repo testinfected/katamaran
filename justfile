@@ -32,11 +32,12 @@ mod cluster "just/cluster.just"
 _:
     just --list --list-submodules
 
-# Lint the knowledge bundle and the Go code
+# Lint the knowledge bundle, the Go code and the GitHub workflows
 lint:
     okf validate knowledge --strict
     rumdl check knowledge
     golangci-lint run --build-tags acceptance
+    actionlint
 
 # Build the manager binary into bin/
 build: bin-dir
@@ -100,6 +101,20 @@ deploy cluster=kind_cluster:
 [arg("cluster", long="cluster")]
 acceptance cluster=kind_cluster *args: (test-images cluster)
     KUBECONFIG={{ kubeconfig(cluster) }} gotestsum --format testdox -- -tags acceptance -count=1 {{ args }} ./test/acceptance
+
+# Prepare a fresh CI runner to create Kind clusters on rootless Podman, as on a developer's machine
+ci-runner:
+    # Kind needs every cgroup controller delegated to the user, and a user systemd for its scope
+    sudo mkdir -p /etc/systemd/system/user@.service.d
+    printf '[Service]\nDelegate=yes\n' | sudo tee /etc/systemd/system/user@.service.d/delegate.conf >/dev/null
+    sudo systemctl daemon-reload
+    sudo loginctl enable-linger "$(id -un)"
+    until [ -S "/run/user/$(id -u)/bus" ]; do sleep 1; done
+    # Rootless Kind can't load the kernel modules of its network
+    sudo modprobe -a ip_tables iptable_nat ip6_tables ip6table_nat nf_tables
+    # Later steps reach the user's systemd and Podman socket, which ko builds into
+    echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "${GITHUB_ENV:-/dev/null}"
+    XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user start podman.socket
 
 # Run every check a change must pass, the acceptance tests on a fresh cluster of their own
 ci: lint test

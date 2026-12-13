@@ -11,3 +11,4 @@ GoReleaser
 gotestsum
 Gomega
 Ginkgo
+ci

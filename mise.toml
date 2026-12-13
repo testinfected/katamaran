@@ -9,6 +9,9 @@ kubectl = "1.37.4"
 ko = "0.19.1"
 golangci-lint = "2.16.0"
 gotestsum = "1.13.0"
+actionlint = "1.7.12"
+# Checks the shell of the workflows, through actionlint
+shellcheck = "0.12.0"
 # Runs the Serena MCP server (uvx)
 uv = "0.13.14"
 

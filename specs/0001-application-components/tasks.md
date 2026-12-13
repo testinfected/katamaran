@@ -27,7 +27,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
 | Logging | Decided: ADR-0012 | step 1.3 |
 | Assertions and waits in tests | Decided: Gomega without Ginkgo, ADR-0013 | step 1.4 |
-| When the GitHub Actions workflow is added | When the repository is hosted on GitHub, not in this spec; `just ci` is ready from step 1 | — |
+| When the GitHub Actions workflow is added | Decided: once the repository was on GitHub, after step 3; it runs `just ci` (ADR-0011) | — |
 
 ## Steps
 

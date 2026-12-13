@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T21:19:37Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — shellcheck checks the shell of the workflows.
+* **Update** [2026-12-13T21:17:04Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The CI workflow, the runner setup and actionlint.
 * **Update** [2026-12-13T21:08:51Z]: Updated concept `decisions/0014-license-under-apache-2.md`. — A NOTICE file names the copyright holder.
 * **Creation** [2026-12-13T21:00:44Z]: Documented concept `decisions/0014-license-under-apache-2.md` (ADR-0014: License under Apache 2.0). — Propose the license.
 * **Update** [2026-12-13T20:43:03Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The test images are pinned and loaded into Kind.

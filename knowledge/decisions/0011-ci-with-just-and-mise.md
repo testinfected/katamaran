@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0011: CI with just and mise"
 description: "The CI pipeline is a set of just recipes with tools pinned by mise, run the same way locally and on GitHub Actions, whose workflows only install mise and call a recipe."
 tags: [adr, ci, build]
-generated: { by: agent/claude, at: "2026-12-13T19:09:04Z" }
+generated: { by: agent/claude, at: "2026-12-13T21:19:37Z" }
 status: draft
 ---
 
@@ -46,9 +46,16 @@ by **mise**, and run it on **GitHub Actions** as a thin wrapper:
   tests, and the acceptance tests on a Kind cluster it creates and deletes,
   `katamaran-ci`, apart from the cluster a developer works with. Each stage
   is also a recipe of its own.
-- A workflow installs mise with its GitHub Action, then calls one recipe.
+- A workflow installs mise with its GitHub Action, then calls recipes.
   Workflows hold no logic of their own beyond triggers, permissions and
-  secrets.
+  secrets, and pin the actions they use by commit. `.github/workflows/ci.yml`
+  runs `just ci` on every push to `main` and every pull request.
+- A fresh runner is prepared by `just ci-runner`, so a Kind cluster runs on
+  rootless Podman there as it does on a developer's machine: cgroup
+  controllers delegated to the user, a user systemd and its Podman socket,
+  and the kernel modules Kind's network needs.
+- `just lint` checks the workflows with `actionlint`, and the shell of their
+  steps with `shellcheck`, which `actionlint` runs.
 - `just release` runs GoReleaser and only runs in CI, on a tag.
   `just release-snapshot` runs the same release locally without publishing
   anything.

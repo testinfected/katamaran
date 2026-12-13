@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T21:08:51Z]: Updated concept `decisions/0014-license-under-apache-2.md`. — A NOTICE file names the copyright holder.
+* **Creation** [2026-12-13T21:00:44Z]: Documented concept `decisions/0014-license-under-apache-2.md` (ADR-0014: License under Apache 2.0). — Propose the license.
 * **Update** [2026-12-13T20:43:03Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The test images are pinned and loaded into Kind.
 * **Update** [2026-12-13T20:19:35Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — One package per domain concept, with its steps and examples.
 * **Update** [2026-12-13T20:11:59Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Step groups are unexported.

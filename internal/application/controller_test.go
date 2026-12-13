@@ -205,3 +205,38 @@ func TestDeploymentChangedByHandIsReconciled(t *testing.T) {
 		g.Expect(deployment.Spec.Template.Spec.Containers[0].Image).To(Equal("nginx:1.27"))
 	}).WithTimeout(10 * time.Second).Should(Succeed())
 }
+
+func TestComponentWithPortsGetsAServiceOwnedByTheApplication(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	web := component("web", "nginx:1.27")
+	web.Properties.Ports = []v1alpha1.Port{{Port: 80}}
+	app := shop(ns, web)
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+
+	var service core.Service
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "web"}, &service)
+
+	g.Expect(service.Spec.Ports).To(HaveExactElements(And(
+		HaveField("Port", BeEquivalentTo(80)),
+		HaveField("TargetPort.IntVal", BeEquivalentTo(80)),
+	)))
+	g.Expect(service.OwnerReferences).To(HaveExactElements(And(
+		HaveField("Kind", "Application"),
+		HaveField("UID", app.UID),
+		HaveField("Controller", HaveValue(BeTrue())),
+	)))
+}
+
+func TestComponentWithoutPortsGetsNoService(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	g.Expect(k8s.Create(t.Context(), shop(ns, component("mailer", "registry.example.com/mailer:1.4")))).To(Succeed())
+
+	var deployment apps.Deployment
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "mailer"}, &deployment)
+
+	var services core.ServiceList
+	g.Expect(k8s.List(t.Context(), &services, client.InNamespace(ns))).To(Succeed())
+	g.Expect(services.Items).To(BeEmpty())
+}

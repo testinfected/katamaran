@@ -23,7 +23,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Versions of `controller-runtime` and `k8s.io/api` | Decided: `controller-runtime` v0.25.3 and the `k8s.io/*` modules it requires, v0.37; envtest and the Kind node image follow the minor of `k8s.io/api` | step 1.3 |
 | How the acceptance suite is kept out of `go test ./...` | Decided: the `acceptance` build tag, set by `just acceptance` and `just lint` | step 1.4 |
 | Namespace of a scenario | Decided: `kat-` and a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
-| Image of the pod that calls a component by name | `curlimages/curl`, pinned by version and loaded into Kind | step 3 |
+| Image of the pod that calls a component by name | Decided: `curlimages/curl` 8.24.0, pinned by digest with `nginx:1.27` and loaded into Kind by `just test-images` | step 3 |
 | Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
 | Logging | Decided: ADR-0012 | step 1.3 |
 | Assertions and waits in tests | Decided: Gomega without Ginkgo, ADR-0013 | step 1.4 |
@@ -36,7 +36,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | 0 | Task breakdown | done |
 | 1 | Walking skeleton: one component becomes a Deployment | done |
 | 2 | Several components, default replicas, environment | done |
-| 3 | Ports become a Service | todo |
+| 3 | Ports become a Service | done |
 | 4 | Reject invalid Applications | todo |
 | 5 | Leave foreign resources alone | todo |
 | 6 | Close the feature | todo |
@@ -152,10 +152,10 @@ Deployment.
     owners, and a pod that calls a component by name.
 - **Depends on:** step 2.
 - **Done when:**
-  - [ ] The scenarios pass, and their `@wip` tags are removed.
-  - [ ] From a pod in the namespace, `curl http://<component>` answers.
-  - [ ] A component without ports has no Service.
-  - [ ] `just ci` passes.
+  - [x] The scenarios pass, and their `@wip` tags are removed.
+  - [x] From a pod in the namespace, `curl http://<component>` answers.
+  - [x] A component without ports has no Service.
+  - [x] `just ci` passes.
 
 ## Step 4 — Reject invalid Applications
 

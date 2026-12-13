@@ -63,7 +63,6 @@ Feature: Deploy components
       | SMTP_HOST | smtp.example.com |
       | SMTP_PORT | 587              |
 
-  @wip
   Scenario: Created resources are labelled and owned by the Application
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      | port |

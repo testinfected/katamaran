@@ -18,6 +18,9 @@ import (
 	"github.com/testinfected/katamaran/test/acceptance/application"
 	"github.com/testinfected/katamaran/test/acceptance/deployment"
 	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/katamaran/test/acceptance/pod"
+	"github.com/testinfected/katamaran/test/acceptance/resource"
+	"github.com/testinfected/katamaran/test/acceptance/service"
 )
 
 // managerNamespace is where Katamaran's manager runs.
@@ -39,6 +42,9 @@ func (s scenario) register(sc *godog.ScenarioContext) {
 
 	application.Steps{Scenario: s.Scenario}.Register(sc)
 	deployment.Steps{Scenario: s.Scenario}.Register(sc)
+	service.Steps{Scenario: s.Scenario}.Register(sc)
+	resource.Steps{Scenario: s.Scenario}.Register(sc)
+	pod.Steps{Scenario: s.Scenario}.Register(sc)
 }
 
 // createNamespace gives the scenario a namespace of its own.

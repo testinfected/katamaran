@@ -82,6 +82,31 @@ spec:
                         image:
                           description: Image is the container image to run.
                           type: string
+                        ports:
+                          description: |-
+                            Ports are the ports the container listens on. A component with ports
+                            is reachable inside the cluster by its name, through a Service named
+                            after it.
+                          items:
+                            description: |-
+                              Port is a port a container listens on, exposed by the Service of its
+                              component on the same number, over TCP.
+                            properties:
+                              name:
+                                description: Name names the port, unnamed unless given.
+                                type: string
+                              port:
+                                description: Port is the number of the port, on the
+                                  container and on the Service.
+                                format: int32
+                                type: integer
+                            required:
+                            - port
+                            type: object
+                          type: array
+                          x-kubernetes-list-map-keys:
+                          - port
+                          x-kubernetes-list-type: map
                         replicas:
                           default: 1
                           description: Replicas is the number of pods to run, 1 unless

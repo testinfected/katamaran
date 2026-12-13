@@ -24,19 +24,20 @@ type Steps struct {
 func (s Steps) Register(sc *godog.ScenarioContext) {
 	sc.Step(`^the Deployments are:$`, s.expectDeployments)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the environment:$`, s.expectEnvironment)
+	sc.Step(`^the container of the Deployment "([^"]*)" has the ports:$`, s.expectPorts)
 }
 
 // expectDeployments checks that the Deployments of the scenario's namespace
 // are those of the table, on the columns it has.
 func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error {
-	examples, err := newExamples(table)
+	examples, err := newDeploymentExamples(table)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
 		var list apps.DeploymentList
 		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
-		g.Expect(examples.of(list.Items)).To(ConsistOf(examples.expected()))
+		g.Expect(examples.Of(list.Items)).To(ConsistOf(examples.Expected()))
 	})
 }
 
@@ -57,5 +58,19 @@ func (s Steps) expectEnvironment(ctx context.Context, name string, table *godog.
 			got = append(got, map[string]string{"name": env.Name, "value": env.Value})
 		}
 		g.Expect(got).To(ConsistOf(want.Rows))
+	})
+}
+
+// expectPorts checks that the container of a Deployment listens on exactly
+// the ports of the table.
+func (s Steps) expectPorts(ctx context.Context, name string, table *godog.Table) error {
+	examples, err := newPortExamples(table)
+	if err != nil {
+		return err
+	}
+	return harness.Eventually(func(g Gomega) {
+		var deployment apps.Deployment
+		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
+		g.Expect(examples.Of(container(deployment).Ports)).To(ConsistOf(examples.Expected()))
 	})
 }

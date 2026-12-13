@@ -2,7 +2,6 @@ Feature: Expose ports
   A component that declares ports is reachable inside the cluster through a
   Service named after it. A component without ports is not exposed.
 
-  @wip
   Scenario: A component with a port gets a Service
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      | port |
@@ -17,7 +16,6 @@ Feature: Expose ports
       | name | container port | protocol |
       |      | 80             | TCP      |
 
-  @wip
   Scenario: Several named ports are exposed by one Service
     When the application developer applies the Application:
       """yaml
@@ -42,7 +40,6 @@ Feature: Expose ports
       | http    | 8080 | 8080        | TCP      |
       | metrics | 9090 | 9090        | TCP      |
 
-  @wip
   Scenario: A component without ports gets no Service
     When the application developer applies the Application "shop" with the components:
       | name   | type      | image                           |
@@ -52,7 +49,6 @@ Feature: Expose ports
       | mailer | registry.example.com/mailer:1.4 | 1        |
     And there are no Services
 
-  @wip
   Scenario: Another component reaches a component by its name
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      | port |

@@ -105,3 +105,67 @@ func TestContainerHasNoEnvironmentWhenNotGiven(t *testing.T) {
 
 	g.Expect(d.Spec.Template.Spec.Containers[0].Env).To(BeEmpty())
 }
+
+// api returns a component that listens on ports.
+func api(ports ...v1alpha1.Port) v1alpha1.Component {
+	return v1alpha1.Component{
+		Name:       "api",
+		Type:       v1alpha1.ComponentTypeStateless,
+		Properties: v1alpha1.StatelessProperties{Image: "registry.example.com/api:2.0", Ports: ports},
+	}
+}
+
+func TestContainerListensOnThePortsOfTheComponent(t *testing.T) {
+	g := NewWithT(t)
+
+	d := stateless.Deployment("shop", "demo", api(v1alpha1.Port{Port: 8080, Name: "http"}, v1alpha1.Port{Port: 9090}))
+
+	g.Expect(d.Spec.Template.Spec.Containers[0].Ports).To(HaveExactElements(
+		And(HaveField("ContainerPort", HaveValue(BeEquivalentTo(8080))), HaveField("Name", HaveValue(Equal("http"))), HaveField("Protocol", HaveValue(BeEquivalentTo("TCP")))),
+		And(HaveField("ContainerPort", HaveValue(BeEquivalentTo(9090))), HaveField("Name", BeNil()), HaveField("Protocol", HaveValue(BeEquivalentTo("TCP")))),
+	))
+}
+
+func TestComponentWithoutPortsHasNoService(t *testing.T) {
+	g := NewWithT(t)
+
+	g.Expect(stateless.Service("shop", "demo", web(nil))).To(BeNil())
+}
+
+func TestServiceIsNamedAfterTheComponentAndClusterInternal(t *testing.T) {
+	g := NewWithT(t)
+
+	s := stateless.Service("shop", "demo", api(v1alpha1.Port{Port: 8080}))
+
+	g.Expect(s.Name).To(HaveValue(Equal("api")))
+	g.Expect(s.Namespace).To(HaveValue(Equal("demo")))
+	g.Expect(s.Spec.Type).To(HaveValue(BeEquivalentTo("ClusterIP")))
+}
+
+func TestServiceExposesEachPortOnTheSameNumber(t *testing.T) {
+	g := NewWithT(t)
+
+	s := stateless.Service("shop", "demo", api(v1alpha1.Port{Port: 8080, Name: "http"}, v1alpha1.Port{Port: 9090, Name: "metrics"}))
+
+	g.Expect(s.Spec.Ports).To(HaveExactElements(
+		And(HaveField("Name", HaveValue(Equal("http"))), HaveField("Port", HaveValue(BeEquivalentTo(8080))), HaveField("TargetPort.IntVal", BeEquivalentTo(8080)), HaveField("Protocol", HaveValue(BeEquivalentTo("TCP")))),
+		And(HaveField("Name", HaveValue(Equal("metrics"))), HaveField("Port", HaveValue(BeEquivalentTo(9090))), HaveField("TargetPort.IntVal", BeEquivalentTo(9090)), HaveField("Protocol", HaveValue(BeEquivalentTo("TCP")))),
+	))
+}
+
+func TestServiceIsLabelledAndSelectsPodsWithKatamaranLabelsOnly(t *testing.T) {
+	g := NewWithT(t)
+
+	s := stateless.Service("shop", "demo", api(v1alpha1.Port{Port: 8080}))
+
+	g.Expect(s.Labels).To(Equal(map[string]string{
+		"katamaran.io/application":     "shop",
+		"katamaran.io/component":       "api",
+		"app.kubernetes.io/managed-by": "katamaran",
+		"app.kubernetes.io/part-of":    "shop",
+	}))
+	g.Expect(s.Spec.Selector).To(Equal(map[string]string{
+		"katamaran.io/application": "shop",
+		"katamaran.io/component":   "api",
+	}))
+}

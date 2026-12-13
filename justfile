@@ -23,6 +23,9 @@ ci_cluster := "katamaran-ci"
 
 import "just/kind.just"
 
+# The images the acceptance tests run, pinned by digest, and loaded into Kind so its node never pulls them
+test_images := "docker.io/library/nginx:1.27@sha256:fafd5f55296511cd0f1c991efa0cb85f323449bf643f3b6d760c6542f020d6e5 docker.io/curlimages/curl:8.24.0@sha256:dfbd2ed6ce77105eeb4d1311db1b852c8263bc77d14f69bc1324002f1bbfee3a"
+
 # Create, delete and list the Kind clusters: just cluster <recipe>
 mod cluster "just/cluster.just"
 
@@ -86,6 +89,7 @@ deploy cluster=kind_cluster:
     archive=$(mktemp --suffix=.tar)
     trap 'rm -f "${archive}"' EXIT
     for image in $(echo "${manifests}" | sed -n 's/^ *image: \(ko\.local\/.*\)$/\1/p' | sort -u); do
+        rm -f "${archive}"
         podman save --quiet --format docker-archive -o "${archive}" "${image}"
         kind load image-archive --name {{ cluster }} "${archive}"
     done
@@ -94,7 +98,7 @@ deploy cluster=kind_cluster:
 
 # Run the acceptance tests: the fixtures of the specs, with Godog, on the Kind cluster: flags for go test go after --
 [arg("cluster", long="cluster")]
-acceptance cluster=kind_cluster *args:
+acceptance cluster=kind_cluster *args: (test-images cluster)
     KUBECONFIG={{ kubeconfig(cluster) }} gotestsum --format testdox -- -tags acceptance -count=1 {{ args }} ./test/acceptance
 
 # Run every check a change must pass, the acceptance tests on a fresh cluster of their own
@@ -104,3 +108,18 @@ ci: lint test
     just deploy --cluster {{ ci_cluster }}
     just acceptance --cluster {{ ci_cluster }}
     just cluster delete --cluster {{ ci_cluster }}
+
+# Load the images the acceptance tests run into the Kind cluster, unless its node has them
+[arg("cluster", long="cluster")]
+test-images cluster=kind_cluster:
+    archive=$(mktemp --suffix=.tar)
+    trap 'rm -f "${archive}"' EXIT
+    for pinned in {{ test_images }}; do
+        image=${pinned%@*}
+        ! podman exec {{ cluster }}-control-plane crictl inspecti "${image}" >/dev/null 2>&1 || continue
+        podman pull --quiet "${pinned}" >/dev/null
+        podman tag "${pinned}" "${image}"
+        rm -f "${archive}"
+        podman save --quiet --format docker-archive -o "${archive}" "${image}"
+        kind load image-archive --name {{ cluster }} "${archive}"
+    done

@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T19:14:54Z" }
+generated: { by: agent/claude, at: "2026-12-13T20:43:03Z" }
 status: draft
 ---
 
@@ -69,6 +69,11 @@ We will build the manager image with **`ko`**, and run containers with
   those that deploy or test, work on the cluster given with
   `--cluster <name>`, `katamaran` by default. Clusters share the Podman
   network, which is deleted with the last of them.
+- The images the acceptance tests run, such as `nginx` for a component that
+  must answer and `curlimages/curl` to call it, are pinned by digest in the
+  justfile and loaded into Kind by `just test-images`, the same way as the
+  manager image. The node never pulls them, so a fresh cluster neither
+  waits on the network nor meets Docker Hub's pull limits.
 - `ko` is installed by mise. Podman is installed with the system.
 
 ## Consequences

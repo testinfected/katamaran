@@ -65,12 +65,33 @@ type StatelessProperties struct {
 	// +kubebuilder:default=1
 	Replicas *int32 `json:"replicas,omitempty"`
 
+	// Ports are the ports the container listens on. A component with ports
+	// is reachable inside the cluster by its name, through a Service named
+	// after it.
+	//
+	// +optional
+	// +listType=map
+	// +listMapKey=port
+	Ports []Port `json:"ports,omitempty"`
+
 	// Env are the environment variables of the container.
 	//
 	// +optional
 	// +listType=map
 	// +listMapKey=name
 	Env []EnvVar `json:"env,omitempty"`
+}
+
+// Port is a port a container listens on, exposed by the Service of its
+// component on the same number, over TCP.
+type Port struct {
+	// Port is the number of the port, on the container and on the Service.
+	Port int32 `json:"port"`
+
+	// Name names the port, unnamed unless given.
+	//
+	// +optional
+	Name string `json:"name,omitempty"`
 }
 
 // EnvVar is an environment variable of a container.

@@ -4,6 +4,7 @@
 package stateless
 
 import (
+	"k8s.io/apimachinery/pkg/util/intstr"
 	apps "k8s.io/client-go/applyconfigurations/apps/v1"
 	core "k8s.io/client-go/applyconfigurations/core/v1"
 	meta "k8s.io/client-go/applyconfigurations/meta/v1"
@@ -24,6 +25,7 @@ func Deployment(application, namespace string, c v1alpha1.Component) *apps.Deplo
 				WithContainers(core.Container().
 					WithName(c.Name).
 					WithImage(c.Properties.Image).
+					WithPorts(containerPorts(c.Properties.Ports)...).
 					WithEnv(env(c.Properties.Env)...))))
 	if c.Properties.Replicas != nil {
 		spec.WithReplicas(*c.Properties.Replicas)
@@ -31,6 +33,51 @@ func Deployment(application, namespace string, c v1alpha1.Component) *apps.Deplo
 	return apps.Deployment(c.Name, namespace).
 		WithLabels(labels).
 		WithSpec(spec)
+}
+
+// Service renders the Service of component c of the Application named
+// application in namespace, which makes the component reachable by its name,
+// or nil when the component has no ports.
+func Service(application, namespace string, c v1alpha1.Component) *core.ServiceApplyConfiguration {
+	if len(c.Properties.Ports) == 0 {
+		return nil
+	}
+	return core.Service(c.Name, namespace).
+		WithLabels(labels(application, c.Name)).
+		WithSpec(core.ServiceSpec().
+			WithType("ClusterIP").
+			WithSelector(selector(application, c.Name)).
+			WithPorts(servicePorts(c.Properties.Ports)...))
+}
+
+// containerPorts returns the ports of the container, in their order.
+func containerPorts(ports []v1alpha1.Port) []*core.ContainerPortApplyConfiguration {
+	result := make([]*core.ContainerPortApplyConfiguration, 0, len(ports))
+	for _, p := range ports {
+		port := core.ContainerPort().WithContainerPort(p.Port).WithProtocol("TCP")
+		if p.Name != "" {
+			port.WithName(p.Name)
+		}
+		result = append(result, port)
+	}
+	return result
+}
+
+// servicePorts returns the ports of the Service, each to the same port of
+// the container, in their order.
+func servicePorts(ports []v1alpha1.Port) []*core.ServicePortApplyConfiguration {
+	result := make([]*core.ServicePortApplyConfiguration, 0, len(ports))
+	for _, p := range ports {
+		port := core.ServicePort().
+			WithPort(p.Port).
+			WithTargetPort(intstr.FromInt32(p.Port)).
+			WithProtocol("TCP")
+		if p.Name != "" {
+			port.WithName(p.Name)
+		}
+		result = append(result, port)
+	}
+	return result
 }
 
 // env returns the environment variables of the container, in their order.

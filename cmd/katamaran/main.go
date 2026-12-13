@@ -103,6 +103,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, config fu
 		Metrics:                metricsserver.Options{BindAddress: o.metricsAddr},
 		LeaderElection:         o.leaderElect,
 		LeaderElectionID:       "manager." + v1alpha1.Group,
+		// Safe as the program ends once the manager stops: a new replica takes
+		// over at once, rather than when the lease expires
+		LeaderElectionReleaseOnCancel: true,
 	})
 	if err != nil {
 		return fmt.Errorf("failed to create the manager: %w", err)

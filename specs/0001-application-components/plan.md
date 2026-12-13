@@ -184,10 +184,12 @@ watches all namespaces. It logs through `logr` over `log/slog` with Charm's
   [`expose-ports.feature`](fixtures/expose-ports.feature).
 - **Kind on Podman**
   ([ADR-0009](../../knowledge/decisions/0009-images-with-ko-and-podman.md)): the
-  manager image is loaded with `ko`, and the acceptance cluster pulls
-  `nginx:1.27`. Most fixtures check the resources Katamaran writes, not that
-  pods run, so their images don't need to exist; readiness comes with spec
-  `0002`. Images that must run are loaded into Kind beforehand.
+  manager image is loaded with `ko`. Most fixtures check the resources
+  Katamaran writes, not that pods run, so their images don't need to exist;
+  readiness comes with spec `0002`. The images that must run, `nginx:1.27`
+  and `curlimages/curl`, are pinned by digest in the justfile and loaded
+  into Kind by `just test-images`, which `just acceptance` runs first, so
+  the node never pulls them.
 
 ## Layout
 

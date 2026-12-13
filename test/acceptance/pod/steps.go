@@ -1,0 +1,97 @@
+//go:build acceptance
+
+// Package pod holds the acceptance steps run from a pod of the scenario's
+// namespace, as another component would.
+package pod
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/cucumber/godog"
+	. "github.com/onsi/gomega"
+	core "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/util/rand"
+	"sigs.k8s.io/controller-runtime/pkg/client"
+
+	"github.com/testinfected/katamaran/test/acceptance/harness"
+)
+
+// curlImage is the image of the pod that calls a component. `just
+// test-images` loads it into the cluster, pinned by digest.
+const curlImage = "docker.io/curlimages/curl:8.24.0"
+
+// Steps are the steps run from a pod.
+type Steps struct {
+	*harness.Scenario
+}
+
+// Register registers the steps for a scenario.
+func (s Steps) Register(sc *godog.ScenarioContext) {
+	sc.Step(`^a pod in the namespace gets an answer from "([^"]*)"$`, s.getAnswer)
+}
+
+// getAnswer runs curl in a pod of the scenario's namespace and checks that
+// it gets a successful answer from url.
+func (s Steps) getAnswer(ctx context.Context, url string) error {
+	pod := s.curl(url)
+	if err := s.Cluster.Client.Create(ctx, pod); err != nil {
+		return err
+	}
+	return harness.Eventually(func(g Gomega) {
+		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKeyFromObject(pod), pod)).To(Succeed())
+		if pod.Status.Phase == core.PodFailed {
+			StopTrying(fmt.Sprintf("curl %s failed:\n%s", url, s.logs(ctx, pod))).Now()
+		}
+		g.Expect(pod.Status.Phase).To(Equal(core.PodSucceeded), "phase of the pod %s", pod.Name)
+	})
+}
+
+// curl returns a pod that runs curl once against url.
+func (s Steps) curl(url string) *core.Pod {
+	return &core.Pod{
+		Name:      "curl-" + rand.String(5),
+		Namespace: s.Namespace,
+		Spec: core.PodSpec{
+			RestartPolicy: core.RestartPolicyNever,
+			Containers: []core.Container{{
+				Name:    "curl",
+				Image:   curlImage,
+				Command: []string{"curl"},
+				Args:    curlArgs(url),
+				SecurityContext: &core.SecurityContext{
+					AllowPrivilegeEscalation: new(false),
+					RunAsNonRoot:             new(true),
+					// The image's user, curl_user, by number: Kubernetes
+					// can't check that a named user isn't root
+					RunAsUser:      new(int64(100)),
+					Capabilities:   &core.Capabilities{Drop: []core.Capability{"ALL"}},
+					SeccompProfile: &core.SeccompProfile{Type: core.SeccompProfileTypeRuntimeDefault},
+				},
+			}},
+		},
+	}
+}
+
+// curlArgs returns the arguments of curl, to call url once the component
+// answers, within the time a step waits.
+func curlArgs(url string) []string {
+	return []string{
+		"--fail", "--silent", "--show-error", // an HTTP error fails; only errors are printed
+		"--output", "/dev/null",
+		"--max-time", "3", // each attempt
+		"--retry", "20", "--retry-delay", "1", "--retry-all-errors", // until the component is ready
+		"--retry-max-time", "20", // well within the step's wait
+		url,
+	}
+}
+
+// logs returns the logs of a pod, or why they can't be read.
+func (s Steps) logs(ctx context.Context, pod *core.Pod) string {
+	logs, err := s.Cluster.Clientset.CoreV1().Pods(pod.Namespace).
+		GetLogs(pod.Name, &core.PodLogOptions{}).DoRaw(ctx)
+	if err != nil {
+		return err.Error()
+	}
+	return string(logs)
+}

@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T20:43:03Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — The test images are pinned and loaded into Kind.
 * **Update** [2026-12-13T20:19:35Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — One package per domain concept, with its steps and examples.
 * **Update** [2026-12-13T20:11:59Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Step groups are unexported.
 * **Update** [2026-12-13T20:10:20Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Steps are grouped in one struct per domain concept.

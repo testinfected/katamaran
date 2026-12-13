@@ -22,6 +22,7 @@ type examples struct {
 var properties = map[string]func(string) (any, error){
 	"image":    text,
 	"replicas": number,
+	"port":     port,
 }
 
 func newExamples(table *godog.Table) (examples, error) {
@@ -65,10 +66,28 @@ func componentOf(row map[string]string) (map[string]any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("component %q, %s: %w", row["name"], column, err)
 		}
-		props[column] = v
+		props[propertyName(column)] = v
 	}
 	component["properties"] = props
 	return component, nil
+}
+
+// port reads a port number as the one port of a component.
+func port(value string) (any, error) {
+	n, err := number(value)
+	if err != nil {
+		return nil, err
+	}
+	return []any{map[string]any{"port": n}}, nil
+}
+
+// propertyName returns the property a column sets: the port column sets the
+// list of ports.
+func propertyName(column string) string {
+	if column == "port" {
+		return "ports"
+	}
+	return column
 }
 
 func text(value string) (any, error) {

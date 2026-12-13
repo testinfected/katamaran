@@ -13,6 +13,9 @@ envtest := "sigs.k8s.io/controller-runtime/tools/setup-envtest"
 envtest_version := mod_version("sigs.k8s.io/controller-runtime")
 use_envtest(print) := shell(f'{{ bin_dir }}/setup-envtest use {{ kube_version(mod_version(kube_api)) }} --bin-dir {{ bin_dir }} -p {{ print }}')
 
+# The acceptance cluster's kubeconfig, kept apart from ~/.kube/config
+kubeconfig := justfile_directory() / "katamaran-kind.kubeconfig"
+
 _:
     just --list
 
@@ -43,3 +46,13 @@ bin-dir:
 envtest: (install envtest envtest_version)
     echo '{{ style("command", "Setting up envtest binaries...") }}'
     echo '{{ use_envtest("overview") }}'
+
+# Create the Kind cluster for the acceptance tests, on an IPv4-only Podman network
+cluster:
+    podman network exists ${KIND_EXPERIMENTAL_PODMAN_NETWORK} || podman network create ${KIND_EXPERIMENTAL_PODMAN_NETWORK}
+    kind get clusters | grep -qx ${KIND_CLUSTER_NAME} || systemd-run --user --scope --quiet -p Delegate=yes kind create cluster --config test/acceptance/kind.yaml --kubeconfig {{ kubeconfig }}
+
+# Delete the Kind cluster and its network
+cluster-delete:
+    kind delete cluster --kubeconfig {{ kubeconfig }}
+    ! podman network exists ${KIND_EXPERIMENTAL_PODMAN_NETWORK} || podman network rm ${KIND_EXPERIMENTAL_PODMAN_NETWORK}

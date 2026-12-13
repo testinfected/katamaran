@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T04:12:15Z" }
+generated: { by: agent/claude, at: "2026-12-13T04:32:30Z" }
 status: draft
 ---
 
@@ -53,6 +53,11 @@ We will build the manager image with **`ko`**, and run containers with
   than on the dual-stack network Kind creates by default. The Kind
   configuration sets `networking.ipFamily: ipv4` and
   `kubeProxyMode: nftables`.
+- `kind create cluster` runs in a systemd scope of its own with
+  `Delegate=yes` (`systemd-run --user --scope`), so it gets every cgroup
+  controller it needs whatever slice it is started from.
+- The cluster's kubeconfig is a file of the project, not `~/.kube/config`,
+  so creating the cluster never changes the user's current context.
 - `ko` is installed by mise. Podman is installed with the system.
 
 ## Consequences
@@ -67,11 +72,16 @@ We will build the manager image with **`ko`**, and run containers with
 - Kind's Podman provider is experimental: a Kind or Podman upgrade may break
   the acceptance cluster. If `kind.local` doesn't load images through
   Podman, `ko build --tarball` followed by `kind load image-archive` does
-  the same. Both are checked when the first cluster is created.
-- Rootless Podman needs the cgroup delegation above on each machine that
-  runs the acceptance tests, CI included. An IPv4-only network and
-  kube-proxy in nftables mode should avoid the IPv6 and legacy iptables
-  kernel modules Kind's rootless documentation asks for; the first cluster
-  shows whether `iptable_nat` is still needed, and whether the network
-  variable is the one the Podman provider reads.
+  the same. Which one works is checked when the image is first loaded.
+- Rootless Podman needs the user's systemd service to delegate the `cpu`,
+  `cpuset`, `io`, `memory` and `pids` controllers, on each machine that runs
+  the acceptance tests. A desktop session may start programs in a slice
+  that passes only `memory` and `pids` down, which Kind refuses; the
+  systemd scope works around it, but needs a user systemd instance, which a
+  CI runner may not have.
+- The Podman provider reads `KIND_EXPERIMENTAL_PODMAN_NETWORK`, and Kind
+  warns that overriding the network is unsupported: an upgrade may change
+  it.
+- No kernel module has to be loaded by hand: `iptable_nat` is loaded on
+  demand when the cluster starts, and nothing needs the IPv6 ones.
 - IPv6 and dual-stack behaviour isn't tested.

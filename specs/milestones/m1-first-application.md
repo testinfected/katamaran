@@ -1,5 +1,5 @@
 ---
-status: planned        # planned → in-progress → done
+status: in-progress    # planned → in-progress → done
 target: —              # target release, or — when not set
 estimate: — d          # most probable (optimistic–pessimistic), in person-days
 ---
@@ -49,7 +49,7 @@ The specs of the milestone, in the order they are built.
 
 | Spec | Value delivered | Depends on | Status |
 | --- | --- | --- | --- |
-| [`0001-application-components`](../0001-application-components/spec.md) | An Application deploys its components with the built-in `stateless` type. | — | draft |
+| [`0001-application-components`](../0001-application-components/spec.md) | An Application deploys its components with the built-in `stateless` type. | — | in-progress |
 | `0002-application-status` | The application developer sees whether the Application and its components are ready. | `0001` | to write |
 | `0003-application-lifecycle` | The application developer changes or removes components and the cluster follows. | `0001` | to write |
 

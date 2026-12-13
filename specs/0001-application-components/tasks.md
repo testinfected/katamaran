@@ -32,7 +32,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Step | Title | Status |
 | --- | --- | --- |
 | 0 | Task breakdown | done |
-| 1 | Walking skeleton: one component becomes a Deployment | todo |
+| 1 | Walking skeleton: one component becomes a Deployment | in-progress |
 | 2 | Several components, default replicas, environment | todo |
 | 3 | Ports become a Service | todo |
 | 4 | Reject invalid Applications | todo |
@@ -72,13 +72,13 @@ component, applied on a Kind cluster, becomes a Deployment.
     `acceptance` and `ci`.
 - **Depends on:** —
 - **Done when:**
-  - [ ] 1.1 **Cluster:** `just cluster` creates a Kind cluster on rootless
+  - [x] 1.1 **Cluster:** `just cluster` creates a Kind cluster on rootless
     Podman, on an IPv4-only network of our own, with kube-proxy in
     `nftables` mode, at the node image matching `k8s.io/api`;
     `just cluster-delete` removes it.
-    - [ ] No `kind` network with IPv6 is created: the network variable is
+    - [x] No `kind` network with IPv6 is created: the network variable is
       the one the Podman provider reads, or ADR-0009 is corrected.
-    - [ ] Whether `iptable_nat` is needed is known, and ADR-0009 says so.
+    - [x] Whether `iptable_nat` is needed is known, and ADR-0009 says so.
   - [ ] 1.2 **Deploy:** `just deploy` builds the manager with `ko`, loads it
     into Kind through `kind.local` (or the fallback of ADR-0009, recorded
     there) and applies `config/`; the manager pod is ready.

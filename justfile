@@ -19,6 +19,7 @@ use_envtest(print) := shell(f'{{ bin_dir }}/setup-envtest use {{ kube_version(mo
 install_manifests := "-f config/namespace.yaml -f config/crd -f config/rbac -f config/manager"
 
 # The cluster `just ci` creates and deletes, apart from the one you work with
+# The CI clusters are named after this, and the version they test
 ci_cluster := "katamaran-ci"
 
 import "just/kind.just"
@@ -117,16 +118,26 @@ ci-runner:
     XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user start podman.socket
 
 # Run every check a change must pass, the acceptance tests on fresh clusters of their own, with the oldest and newest supported Kubernetes
-ci: lint test (ci-acceptance oldest_node_image) (ci-acceptance newest_node_image)
+ci: lint test ci-acceptance
 
-# Run the acceptance tests on a fresh cluster of their own, from a node image
+# Run the acceptance tests with the oldest and the newest supported Kubernetes, at the same time
+[parallel]
 [private]
-ci-acceptance image:
-    just cluster delete --cluster {{ ci_cluster }}
-    just cluster create --cluster {{ ci_cluster }} --image {{ image }}
-    just deploy --cluster {{ ci_cluster }}
-    just acceptance --cluster {{ ci_cluster }}
-    just cluster delete --cluster {{ ci_cluster }}
+ci-acceptance: (ci-acceptance-on "oldest" oldest_node_image) (ci-acceptance-on "newest" newest_node_image)
+
+# Run the acceptance tests on a fresh cluster of their own, from a node image, each line of output labelled with the version
+[private]
+[script("bash")]
+ci-acceptance-on version image:
+    set -euo pipefail
+    cluster={{ ci_cluster }}-{{ version }}
+    {
+        just cluster delete --cluster "${cluster}"
+        just cluster create --cluster "${cluster}" --image {{ image }}
+        just deploy --cluster "${cluster}"
+        just acceptance --cluster "${cluster}"
+        just cluster delete --cluster "${cluster}"
+    } 2>&1 | sed -u 's/^/[{{ version }}] /'
 
 # Load the images the acceptance tests run into the Kind cluster, unless its node has them
 [arg("cluster", long="cluster")]

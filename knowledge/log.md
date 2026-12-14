@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+* **Update** [2026-12-14T04:22:12Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The acceptance tests run on both versions at the same time.
 * **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Accepted at the close of spec 0001.
 * **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0008-validate-with-the-crd-schema.md`. — Accepted at the close of spec 0001.
 * **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0007-write-resources-with-server-side-apply.md`. — Accepted at the close of spec 0001.

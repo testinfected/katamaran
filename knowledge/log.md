@@ -2,6 +2,7 @@
 
 ## 2026-12-14
 
+* **Update** [2026-12-14T05:51:21Z]: Updated concept `conventions/repository.md`. — The README and the logo.
 * **Update** [2026-12-14T05:44:00Z]: Updated concept `decisions/0004-api-group.md`. — The API group is named after the project's own domain, kogg.io.
 * **Update** [2026-12-14T05:43:47Z]: Updated concept `reference/kubevela-features.md`. — Katamaran is renamed Kogg.
 * **Update** [2026-12-14T05:43:47Z]: Updated concept `project/overview.md`. — Katamaran is renamed Kogg.

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Kogg">
+  <title>Kogg</title>
+  <!-- Pennant -->
+  <path d="M132 18 L166 27 L132 36 Z" fill="#F28C28"/>
+  <!-- Mast -->
+  <rect x="124" y="16" width="8" height="112" rx="3" fill="#2F5D8C"/>
+  <!-- Square sail, filled by the wind -->
+  <path d="M80 42 Q128 33 176 42 L172 88 Q128 96 84 88 Z" fill="#F4EBDD" stroke="#2F5D8C" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Crates: the components on deck -->
+  <g stroke="#2F5D8C" stroke-width="4" stroke-linejoin="round">
+    <rect x="66" y="100" width="28" height="28" rx="3" fill="#F28C28"/>
+    <rect x="94" y="110" width="22" height="20" rx="3" fill="#F5A55A"/>
+    <rect x="140" y="104" width="30" height="28" rx="3" fill="#F28C28"/>
+  </g>
+  <!-- Hull: high stern and bow, round belly -->
+  <path d="M16 106 L44 112 Q128 144 212 114 L240 102 C238 152 200 186 128 188 C56 186 18 152 16 106 Z" fill="#2F5D8C"/>
+  <path d="M30 146 Q128 170 226 142" stroke="#8DB3DA" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <!-- Wave -->
+  <path d="M40 214 Q84 200 128 214 T216 214" stroke="#3A9AD9" stroke-width="9" fill="none" stroke-linecap="round"/>
+</svg>

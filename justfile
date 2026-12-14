@@ -36,7 +36,7 @@ _:
 # Lint the knowledge bundle, the Go code and the GitHub workflows
 lint:
     okf validate knowledge --strict
-    rumdl check knowledge
+    rumdl check knowledge README.md
     golangci-lint run --build-tags acceptance
     actionlint
 

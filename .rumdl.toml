@@ -7,3 +7,6 @@ reflow = true
 # line: wrapping them makes okf append duplicates instead of updating.
 "knowledge/**/index.md" = ["MD013"]
 "knowledge/log.md" = ["MD013"]
+# The README's header centres the logo, the title and the badges, which only
+# HTML can do on GitHub.
+"README.md" = ["MD033", "MD041"]

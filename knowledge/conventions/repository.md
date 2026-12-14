@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-14T05:43:46Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:51:21Z" }
 status: stable
 ---
 
@@ -18,6 +18,8 @@ status: stable
 | `justfile` | Task recipes, such as `just lint` |
 | `mise.toml` | The tools and their versions |
 | `.mcp.json` | MCP servers for agents: okf-memory and Serena |
+| `README.md` | The project's front page, for people who find it on GitHub |
+| `assets/` | The logo, `kogg.svg`, drawn by hand as SVG |
 | `AGENTS.md`, `CLAUDE.md` | Instructions for coding agents |
 
 The code follows a layout of our own, organised around the domain

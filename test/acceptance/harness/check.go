@@ -14,6 +14,9 @@ import (
 const (
 	timeout  = 30 * time.Second
 	interval = 250 * time.Millisecond
+	// settle is how long a state must hold once reached, for Katamaran to
+	// have acted on what was applied
+	settle = 2 * time.Second
 )
 
 // failure is a failed Gomega assertion in a step.
@@ -41,5 +44,17 @@ func Check(assertions func(g gomega.Gomega)) (err error) {
 func Eventually(assertions func(g gomega.Gomega)) error {
 	return Check(func(g gomega.Gomega) {
 		g.Eventually(assertions).WithTimeout(timeout).WithPolling(interval).Should(gomega.Succeed())
+	})
+}
+
+// Settles checks that assertions pass within the step timeout, then keep
+// passing while the cluster settles: the state reached is the one the
+// cluster stays in, not one Katamaran hasn't acted on yet. Once
+// Applications report the generation they reconciled, steps wait for it
+// instead.
+func Settles(assertions func(g gomega.Gomega)) error {
+	return Check(func(g gomega.Gomega) {
+		g.Eventually(assertions).WithTimeout(timeout).WithPolling(interval).Should(gomega.Succeed())
+		g.Consistently(assertions).WithTimeout(settle).WithPolling(interval).Should(gomega.Succeed())
 	})
 }

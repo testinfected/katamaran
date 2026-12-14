@@ -62,7 +62,7 @@ func (s Steps) expectPorts(ctx context.Context, name string, table *godog.Table)
 	}
 	return harness.Eventually(func(g Gomega) {
 		var service core.Service
-		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &service)).To(Succeed())
+		g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &service)).To(Succeed())
 		g.Expect(examples.Of(service.Spec.Ports)).To(ConsistOf(examples.Expected()))
 	})
 }
@@ -78,6 +78,6 @@ func (s Steps) expectNoServices(ctx context.Context) error {
 
 func (s Steps) list(ctx context.Context, g Gomega) []core.Service {
 	var list core.ServiceList
-	g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
+	g.Expect(s.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
 	return list.Items
 }

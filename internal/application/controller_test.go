@@ -10,6 +10,7 @@ import (
 	. "github.com/onsi/gomega"
 	apps "k8s.io/api/apps/v1"
 	core "k8s.io/api/core/v1"
+	events "k8s.io/api/events/v1"
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
@@ -65,7 +66,7 @@ func startManager(ctx context.Context, cfg *rest.Config, scheme *runtime.Scheme)
 	if err != nil {
 		return fmt.Errorf("failed to create the manager: %w", err)
 	}
-	if err := (&application.Reconciler{Client: mgr.GetClient()}).SetupWithManager(mgr); err != nil {
+	if err := application.NewReconciler(mgr).SetupWithManager(mgr); err != nil {
 		return fmt.Errorf("failed to set up the Application controller: %w", err)
 	}
 	go func() {
@@ -190,8 +191,11 @@ func TestDeploymentChangedByHandIsReconciled(t *testing.T) {
 func TestComponentWithPortsGetsAServiceOwnedByTheApplication(t *testing.T) {
 	g := NewWithT(t)
 	ns := newNamespace(t)
-	web := component("web", "nginx:1.27")
-	web.Properties.Ports = []v1alpha1.Port{{Port: 80}}
+	web := v1alpha1.Component{
+		Name:       "web",
+		Type:       v1alpha1.ComponentTypeStateless,
+		Properties: v1alpha1.StatelessProperties{Image: "nginx:1.27", Ports: []v1alpha1.Port{{Port: 80}}},
+	}
 	app := shop(ns, web)
 	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
 
@@ -220,4 +224,95 @@ func TestComponentWithoutPortsGetsNoService(t *testing.T) {
 	var services core.ServiceList
 	g.Expect(k8s.List(t.Context(), &services, client.InNamespace(ns))).To(Succeed())
 	g.Expect(services.Items).To(BeEmpty())
+}
+
+// eventuallyConflict waits until the Application named name records that it
+// left a resource of kind alone, as it doesn't control it.
+func eventuallyConflict(t *testing.T, ns, name, kind string) {
+	t.Helper()
+	NewWithT(t).Eventually(func(g Gomega) {
+		var list events.EventList
+		g.Expect(k8s.List(t.Context(), &list, client.InNamespace(ns))).To(Succeed())
+		g.Expect(list.Items).To(ContainElement(And(
+			HaveField("Regarding.Kind", "Application"),
+			HaveField("Regarding.Name", name),
+			HaveField("Type", core.EventTypeWarning),
+			HaveField("Reason", application.ConflictReason),
+			HaveField("Related.Kind", kind),
+		)))
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+}
+
+func TestDeploymentCreatedBySomeoneElseIsLeftUnchanged(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	// Katamaran's own labels, so that only the ownership check protects it:
+	// a different selector would already make the apply fail, as a
+	// Deployment's selector can't change
+	labels := map[string]string{"katamaran.io/application": "shop", "katamaran.io/component": "web"}
+	foreign := &apps.Deployment{
+		Name: "web", Namespace: ns,
+		Spec: apps.DeploymentSpec{
+			Selector: &meta.LabelSelector{MatchLabels: labels},
+			Template: core.PodTemplateSpec{
+				Labels: labels,
+				Spec:   core.PodSpec{Containers: []core.Container{{Name: "web", Image: "nginx:1.26"}}},
+			},
+		},
+	}
+	g.Expect(k8s.Create(t.Context(), foreign)).To(Succeed())
+
+	g.Expect(k8s.Create(t.Context(), shop(ns, component("web", "nginx:1.27")))).To(Succeed())
+	eventuallyConflict(t, ns, "shop", "Deployment")
+
+	var deployment apps.Deployment
+	g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(foreign), &deployment)).To(Succeed())
+	g.Expect(deployment.Spec.Template.Spec.Containers).To(HaveExactElements(HaveField("Image", "nginx:1.26")))
+	g.Expect(deployment.OwnerReferences).To(BeEmpty())
+}
+
+func TestServiceCreatedBySomeoneElseIsLeftUnchanged(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	foreign := &core.Service{
+		Name: "web", Namespace: ns,
+		Spec: core.ServiceSpec{
+			Selector: map[string]string{"app": "web"},
+			Ports:    []core.ServicePort{{Port: 8080}},
+		},
+	}
+	g.Expect(k8s.Create(t.Context(), foreign)).To(Succeed())
+	web := v1alpha1.Component{
+		Name:       "web",
+		Type:       v1alpha1.ComponentTypeStateless,
+		Properties: v1alpha1.StatelessProperties{Image: "nginx:1.27", Ports: []v1alpha1.Port{{Port: 80}}},
+	}
+
+	g.Expect(k8s.Create(t.Context(), shop(ns, web))).To(Succeed())
+	eventuallyConflict(t, ns, "shop", "Service")
+
+	var service core.Service
+	g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(foreign), &service)).To(Succeed())
+	g.Expect(service.Spec.Selector).To(Equal(map[string]string{"app": "web"}))
+	g.Expect(service.Spec.Ports).To(HaveExactElements(HaveField("Port", BeEquivalentTo(8080))))
+	g.Expect(service.OwnerReferences).To(BeEmpty())
+}
+
+func TestResourceOfAnotherApplicationIsLeftUnchanged(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	g.Expect(k8s.Create(t.Context(), shop(ns, component("web", "nginx:1.27")))).To(Succeed())
+	var deployment apps.Deployment
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
+	blog := &v1alpha1.Application{
+		Name: "blog", Namespace: ns,
+		Spec: v1alpha1.ApplicationSpec{Components: []v1alpha1.Component{component("web", "ghost:5")}},
+	}
+
+	g.Expect(k8s.Create(t.Context(), blog)).To(Succeed())
+	eventuallyConflict(t, ns, "blog", "Deployment")
+
+	g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(&deployment), &deployment)).To(Succeed())
+	g.Expect(deployment.Spec.Template.Spec.Containers).To(HaveExactElements(HaveField("Image", "nginx:1.27")))
+	g.Expect(deployment.OwnerReferences).To(HaveExactElements(HaveField("Name", "shop")))
 }

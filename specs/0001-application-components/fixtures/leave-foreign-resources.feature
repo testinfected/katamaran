@@ -4,7 +4,6 @@ Feature: Leave foreign resources alone
   else, is left unchanged. Reporting the conflict is part of spec
   0002-application-status.
 
-  @wip
   Scenario: A Deployment created by someone else is left unchanged
     Given the Deployment "web" created without Katamaran, running "nginx:1.26"
     When the application developer applies the Application "shop" with the components:
@@ -14,7 +13,6 @@ Feature: Leave foreign resources alone
       | name | image      | replicas | owner |
       | web  | nginx:1.26 | 1        |       |
 
-  @wip
   Scenario: A component of another Application is left unchanged
     Given the application developer applied the Application "shop" with the components:
       | name | type      | image      |

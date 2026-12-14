@@ -35,11 +35,11 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 // it gets a successful answer from url.
 func (s Steps) getAnswer(ctx context.Context, url string) error {
 	pod := s.curl(url)
-	if err := s.Cluster.Client.Create(ctx, pod); err != nil {
+	if err := s.Client.Create(ctx, pod); err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
-		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKeyFromObject(pod), pod)).To(Succeed())
+		g.Expect(s.Client.Get(ctx, client.ObjectKeyFromObject(pod), pod)).To(Succeed())
 		if pod.Status.Phase == core.PodFailed {
 			StopTrying(fmt.Sprintf("curl %s failed:\n%s", url, s.logs(ctx, pod))).Now()
 		}
@@ -88,7 +88,7 @@ func curlArgs(url string) []string {
 
 // logs returns the logs of a pod, or why they can't be read.
 func (s Steps) logs(ctx context.Context, pod *core.Pod) string {
-	logs, err := s.Cluster.Clientset.CoreV1().Pods(pod.Namespace).
+	logs, err := s.Clientset.CoreV1().Pods(pod.Namespace).
 		GetLogs(pod.Name, &core.PodLogOptions{}).DoRaw(ctx)
 	if err != nil {
 		return err.Error()

@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+* **Update** [2026-12-13T23:10:05Z]: Updated concept `project/open-questions.md`. — Reconciliation in a terminating namespace.
+* **Update** [2026-12-13T23:10:05Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Steps that check resources left alone wait for them to settle.
 * **Update** [2026-12-13T21:42:18Z]: Updated concept `decisions/0005-controller-runtime.md`. — The envtest start has a package of its own.
 * **Update** [2026-12-13T21:42:17Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — How the steps treat a rejected Application.
 * **Update** [2026-12-13T21:28:17Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The CI workflow caches Go and the tools of bin/.

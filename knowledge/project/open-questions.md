@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-13T17:53:15Z" }
+generated: { by: agent/claude, at: "2026-12-13T23:10:05Z" }
 status: draft
 ---
 
@@ -91,6 +91,14 @@ package.
 2. **Terminal output:** a CLI would use the charm.sh libraries, like the
    manager's logs, which are to use Charm's `log` (step 1.3 of spec
    `0001`).
+
+## Reconciliation
+
+1. **Deleted namespaces:** when a namespace is deleted, the garbage
+   collector can remove the resources of an Application before the
+   Application itself, and Katamaran then tries to recreate them in the
+   terminating namespace, logging errors until the Application is gone.
+   Should it skip Applications being deleted, or namespaces terminating?
 
 ## Delivery
 

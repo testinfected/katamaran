@@ -24,7 +24,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | How the acceptance suite is kept out of `go test ./...` | Decided: the `acceptance` build tag, set by `just acceptance` and `just lint` | step 1.4 |
 | Namespace of a scenario | Decided: `kat-` and a random suffix, deleted after the scenario unless it failed and `KEEP_NAMESPACE` is set | step 1.4 |
 | Image of the pod that calls a component by name | Decided: `curlimages/curl` 8.24.0, pinned by digest with `nginx:1.27` and loaded into Kind by `just test-images` | step 3 |
-| Reason of the event for a foreign resource | `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
+| Reason of the event for a foreign resource | Decided: `ResourceConflict`, reused by the status conditions of spec `0002` | step 5 |
 | Logging | Decided: ADR-0012 | step 1.3 |
 | Assertions and waits in tests | Decided: Gomega without Ginkgo, ADR-0013 | step 1.4 |
 | When the GitHub Actions workflow is added | Decided: once the repository was on GitHub, after step 3; it runs `just ci` (ADR-0011) | — |
@@ -38,7 +38,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | 2 | Several components, default replicas, environment | done |
 | 3 | Ports become a Service | done |
 | 4 | Reject invalid Applications | done |
-| 5 | Leave foreign resources alone | todo |
+| 5 | Leave foreign resources alone | done |
 | 6 | Close the feature | todo |
 
 ## Step 1 — Walking skeleton: one component becomes a Deployment
@@ -197,9 +197,9 @@ Deployment.
     check it is unchanged.
 - **Depends on:** step 3, for Services.
 - **Done when:**
-  - [ ] The scenarios pass, and their `@wip` tags are removed.
-  - [ ] `kubectl events` on the Application shows the conflict.
-  - [ ] `just ci` passes.
+  - [x] The scenarios pass, and their `@wip` tags are removed.
+  - [x] `kubectl events` on the Application shows the conflict.
+  - [x] `just ci` passes.
 
 ## Step 6 — Close the feature
 

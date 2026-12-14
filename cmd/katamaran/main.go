@@ -110,7 +110,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, config fu
 	if err != nil {
 		return fmt.Errorf("failed to create the manager: %w", err)
 	}
-	if err := (&application.Reconciler{Client: mgr.GetClient()}).SetupWithManager(mgr); err != nil {
+	if err := application.NewReconciler(mgr).SetupWithManager(mgr); err != nil {
 		return fmt.Errorf("failed to set up the Application controller: %w", err)
 	}
 	if err := mgr.AddHealthzCheck("ping", healthz.Ping); err != nil {

@@ -51,7 +51,7 @@ func (s scenario) register(sc *godog.ScenarioContext) {
 func (s scenario) createNamespace(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
 	s.Namespace = "kat-" + rand.String(6)
 	ns := &core.Namespace{Name: s.Namespace}
-	return ctx, s.Cluster.Client.Create(ctx, ns)
+	return ctx, s.Client.Create(ctx, ns)
 }
 
 // cleanUp deletes the scenario's namespace. When the scenario failed, it
@@ -66,7 +66,7 @@ func (s scenario) cleanUp(ctx context.Context, sc *godog.Scenario, err error) (c
 		}
 	}
 	ns := &core.Namespace{Name: s.Namespace}
-	return ctx, s.Cluster.Client.Delete(ctx, ns)
+	return ctx, s.Client.Delete(ctx, ns)
 }
 
 // dump returns the Applications, events and Deployments of the scenario's
@@ -75,7 +75,7 @@ func (s scenario) dump(ctx context.Context, name string) string {
 	var w strings.Builder
 	fmt.Fprintf(&w, "\n=== Scenario %q failed, in namespace %s\n", name, s.Namespace)
 
-	found, err := s.Cluster.Dynamic.Resource(application.Resource).Namespace(s.Namespace).List(ctx, meta.ListOptions{})
+	found, err := s.Dynamic.Resource(application.Resource).Namespace(s.Namespace).List(ctx, meta.ListOptions{})
 	if err == nil {
 		for _, app := range found.Items {
 			unstructured.RemoveNestedField(app.Object, "metadata", "managedFields")
@@ -83,7 +83,7 @@ func (s scenario) dump(ctx context.Context, name string) string {
 	}
 	section(&w, "Applications", found, err)
 
-	events, err := s.Cluster.Clientset.CoreV1().Events(s.Namespace).List(ctx, meta.ListOptions{})
+	events, err := s.Clientset.CoreV1().Events(s.Namespace).List(ctx, meta.ListOptions{})
 	fmt.Fprintln(&w, "--- Events")
 	if err != nil {
 		fmt.Fprintln(&w, err)
@@ -93,7 +93,7 @@ func (s scenario) dump(ctx context.Context, name string) string {
 		}
 	}
 
-	deployments, err := s.Cluster.Clientset.AppsV1().Deployments(s.Namespace).List(ctx, meta.ListOptions{})
+	deployments, err := s.Clientset.AppsV1().Deployments(s.Namespace).List(ctx, meta.ListOptions{})
 	if err == nil {
 		for i := range deployments.Items {
 			deployments.Items[i].ManagedFields = nil
@@ -102,13 +102,13 @@ func (s scenario) dump(ctx context.Context, name string) string {
 	section(&w, "Deployments", deployments, err)
 
 	fmt.Fprintln(&w, "--- Manager logs")
-	pods, err := s.Cluster.Clientset.CoreV1().Pods(managerNamespace).List(ctx, meta.ListOptions{LabelSelector: "app.kubernetes.io/component=manager"})
+	pods, err := s.Clientset.CoreV1().Pods(managerNamespace).List(ctx, meta.ListOptions{LabelSelector: "app.kubernetes.io/component=manager"})
 	if err != nil {
 		fmt.Fprintln(&w, err)
 		return w.String()
 	}
 	for _, pod := range pods.Items {
-		logs, err := s.Cluster.Clientset.CoreV1().Pods(managerNamespace).
+		logs, err := s.Clientset.CoreV1().Pods(managerNamespace).
 			GetLogs(pod.Name, &core.PodLogOptions{TailLines: new(int64(50))}).DoRaw(ctx)
 		if err != nil {
 			fmt.Fprintln(&w, err)

@@ -52,9 +52,9 @@ func (s Steps) expectResources(ctx context.Context, table *godog.Table) error {
 	}
 	return harness.Eventually(func(g Gomega) {
 		var deployments apps.DeploymentList
-		g.Expect(s.Cluster.Client.List(ctx, &deployments, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(s.Client.List(ctx, &deployments, client.InNamespace(s.Namespace))).To(Succeed())
 		var services core.ServiceList
-		g.Expect(s.Cluster.Client.List(ctx, &services, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(s.Client.List(ctx, &services, client.InNamespace(s.Namespace))).To(Succeed())
 		var found []resource
 		for i := range deployments.Items {
 			found = append(found, resource{"Deployment", &deployments.Items[i]})
@@ -100,9 +100,9 @@ func (s Steps) expectSelectors(ctx context.Context, deployment, service string, 
 
 func (s Steps) get(ctx context.Context, g Gomega, deployment, service string) (apps.Deployment, core.Service) {
 	var d apps.Deployment
-	g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: deployment}, &d)).To(Succeed())
+	g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: deployment}, &d)).To(Succeed())
 	var svc core.Service
-	g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: service}, &svc)).To(Succeed())
+	g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: service}, &svc)).To(Succeed())
 	return d, svc
 }
 

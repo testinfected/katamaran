@@ -6,8 +6,9 @@ package harness
 
 // Scenario is the state of one scenario, which the groups of steps share.
 type Scenario struct {
-	// Cluster is the cluster the scenario runs on.
-	Cluster *Cluster
+	// Cluster is the cluster the scenario runs on. Its clients are
+	// promoted, so steps call s.Client.
+	*Cluster
 	// Namespace is the namespace of the scenario, created before it.
 	Namespace string
 }

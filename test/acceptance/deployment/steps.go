@@ -10,6 +10,8 @@ import (
 	"github.com/cucumber/godog"
 	. "github.com/onsi/gomega"
 	apps "k8s.io/api/apps/v1"
+	core "k8s.io/api/core/v1"
+	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	"github.com/testinfected/katamaran/test/acceptance/harness"
@@ -22,22 +24,41 @@ type Steps struct {
 
 // Register registers the steps for a scenario.
 func (s Steps) Register(sc *godog.ScenarioContext) {
+	sc.Step(`^the Deployment "([^"]*)" created without Katamaran, running "([^"]*)"$`, s.createForeign)
 	sc.Step(`^the Deployments are:$`, s.expectDeployments)
 	sc.Step(`^there are no Deployments$`, s.expectNoDeployments)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the environment:$`, s.expectEnvironment)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the ports:$`, s.expectPorts)
 }
 
+// createForeign creates a Deployment as someone else than Katamaran would,
+// with labels of their own and no owner.
+func (s Steps) createForeign(ctx context.Context, name, image string) error {
+	labels := map[string]string{"app": name}
+	deployment := &apps.Deployment{
+		Name:      name,
+		Namespace: s.Namespace,
+		Spec: apps.DeploymentSpec{
+			Selector: &meta.LabelSelector{MatchLabels: labels},
+			Template: core.PodTemplateSpec{
+				Labels: labels,
+				Spec:   core.PodSpec{Containers: []core.Container{{Name: name, Image: image}}},
+			},
+		},
+	}
+	return s.Client.Create(ctx, deployment)
+}
+
 // expectDeployments checks that the Deployments of the scenario's namespace
-// are those of the table, on the columns it has.
+// are those of the table, on the columns it has, and stay so.
 func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error {
 	examples, err := newDeploymentExamples(table)
 	if err != nil {
 		return err
 	}
-	return harness.Eventually(func(g Gomega) {
+	return harness.Settles(func(g Gomega) {
 		var list apps.DeploymentList
-		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(s.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
 		g.Expect(examples.Of(list.Items)).To(ConsistOf(examples.Expected()))
 	})
 }
@@ -48,7 +69,7 @@ func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error 
 func (s Steps) expectNoDeployments(ctx context.Context) error {
 	return harness.Check(func(g Gomega) {
 		var list apps.DeploymentList
-		g.Expect(s.Cluster.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
+		g.Expect(s.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
 		g.Expect(list.Items).To(BeEmpty())
 	})
 }
@@ -62,7 +83,7 @@ func (s Steps) expectEnvironment(ctx context.Context, name string, table *godog.
 	}
 	return harness.Eventually(func(g Gomega) {
 		var deployment apps.Deployment
-		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
+		g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
 		containers := deployment.Spec.Template.Spec.Containers
 		g.Expect(containers).To(HaveLen(1))
 		got := make([]map[string]string, 0, len(containers[0].Env))
@@ -82,7 +103,7 @@ func (s Steps) expectPorts(ctx context.Context, name string, table *godog.Table)
 	}
 	return harness.Eventually(func(g Gomega) {
 		var deployment apps.Deployment
-		g.Expect(s.Cluster.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
+		g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
 		g.Expect(examples.Of(container(deployment).Ports)).To(ConsistOf(examples.Expected()))
 	})
 }

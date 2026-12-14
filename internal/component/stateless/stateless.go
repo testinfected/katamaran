@@ -35,13 +35,16 @@ func Deployment(application, namespace string, c v1alpha1.Component) *apps.Deplo
 		WithSpec(spec)
 }
 
+// Exposed tells whether component c is reachable inside the cluster, through
+// a Service: it is when it has ports.
+func Exposed(c v1alpha1.Component) bool {
+	return len(c.Properties.Ports) > 0
+}
+
 // Service renders the Service of component c of the Application named
-// application in namespace, which makes the component reachable by its name,
-// or nil when the component has no ports.
+// application in namespace, which makes the component reachable by its name.
+// Only an Exposed component has one.
 func Service(application, namespace string, c v1alpha1.Component) *core.ServiceApplyConfiguration {
-	if len(c.Properties.Ports) == 0 {
-		return nil
-	}
 	return core.Service(c.Name, namespace).
 		WithLabels(labels(application, c.Name)).
 		WithSpec(core.ServiceSpec().

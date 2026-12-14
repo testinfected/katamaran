@@ -126,10 +126,16 @@ func TestContainerListensOnThePortsOfTheComponent(t *testing.T) {
 	))
 }
 
-func TestComponentWithoutPortsHasNoService(t *testing.T) {
+func TestComponentWithoutPortsIsNotExposed(t *testing.T) {
 	g := NewWithT(t)
 
-	g.Expect(stateless.Service("shop", "demo", web(nil))).To(BeNil())
+	g.Expect(stateless.Exposed(web(nil))).To(BeFalse())
+}
+
+func TestComponentWithPortsIsExposed(t *testing.T) {
+	g := NewWithT(t)
+
+	g.Expect(stateless.Exposed(api(v1alpha1.Port{Port: 8080}))).To(BeTrue())
 }
 
 func TestServiceIsNamedAfterTheComponentAndClusterInternal(t *testing.T) {

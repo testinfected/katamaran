@@ -13,10 +13,13 @@ import (
 	"strings"
 
 	"github.com/cucumber/godog"
+	. "github.com/onsi/gomega"
+	apps "k8s.io/api/apps/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 
 	"github.com/testinfected/katamaran/test/acceptance/harness"
@@ -46,6 +49,7 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 	s.rejection = new(error)
 	sc.Step(`^the application developer applies the Application:$`, s.applyDocument)
 	sc.Step(`^the application developer applies the Application "([^"]*)" with the components:$`, s.applyComponents)
+	sc.Step(`^the application developer applied the Application "([^"]*)" with the components:$`, s.appliedComponents)
 	sc.Step(rejectedStep, s.expectRejection)
 	sc.StepContext().Before(s.failOnRejection)
 	sc.After(s.failOnUncheckedRejection)
@@ -68,19 +72,28 @@ func (s Steps) expectRejection(text string) error {
 // failOnRejection fails a step that follows a rejected Application, unless
 // it checks the rejection, so the step fails with its reason at once.
 func (s Steps) failOnRejection(ctx context.Context, st *godog.Step) (context.Context, error) {
-	if *s.rejection != nil && !rejectedStep.MatchString(st.Text) {
-		return ctx, fmt.Errorf("the Application was rejected: %w", *s.rejection)
+	if rejectedStep.MatchString(st.Text) {
+		return ctx, nil
 	}
-	return ctx, nil
+	return ctx, s.rejected()
 }
 
 // failOnUncheckedRejection fails a scenario that ends with a rejection no
 // step checked. A scenario that already failed keeps its own error.
 func (s Steps) failOnUncheckedRejection(ctx context.Context, _ *godog.Scenario, err error) (context.Context, error) {
-	if err == nil && *s.rejection != nil {
-		return ctx, fmt.Errorf("the Application was rejected: %w", *s.rejection)
+	if err != nil {
+		return ctx, nil
 	}
-	return ctx, nil
+	return ctx, s.rejected()
+}
+
+// rejected returns the rejection of the last Application applied, unless it
+// was accepted or a step checked the rejection.
+func (s Steps) rejected() error {
+	if *s.rejection == nil {
+		return nil
+	}
+	return fmt.Errorf("the Application was rejected: %w", *s.rejection)
 }
 
 // applyDocument applies the Application of a YAML document.
@@ -112,6 +125,30 @@ func (s Steps) applyComponents(ctx context.Context, name string, table *godog.Ta
 	})
 }
 
+// appliedComponents applies an Application with the components of a table,
+// and waits until Katamaran has reconciled it: each component has its
+// Deployment, controlled by the Application. A scenario then starts from an
+// Application in place.
+func (s Steps) appliedComponents(ctx context.Context, name string, table *godog.Table) error {
+	if err := s.applyComponents(ctx, name, table); err != nil {
+		return err
+	}
+	if err := s.rejected(); err != nil {
+		return err
+	}
+	examples, err := newExamples(table)
+	if err != nil {
+		return err
+	}
+	return harness.Eventually(func(g Gomega) {
+		for _, row := range examples.Rows {
+			var deployment apps.Deployment
+			g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: row["name"]}, &deployment)).To(Succeed())
+			g.Expect(harness.Owner(&deployment)).To(Equal("Application/"+name), "owner of the Deployment %s", row["name"])
+		}
+	})
+}
+
 // apply applies an Application in the scenario's namespace, as
 // `kubectl apply --server-side` does: with server-side apply and strict field
 // validation.
@@ -120,7 +157,7 @@ func (s Steps) apply(ctx context.Context, name string, app map[string]any) error
 	if err != nil {
 		return err
 	}
-	_, err = s.Cluster.Dynamic.Resource(Resource).Namespace(s.Namespace).
+	_, err = s.Dynamic.Resource(Resource).Namespace(s.Namespace).
 		Patch(ctx, name, types.ApplyPatchType, data, meta.PatchOptions{
 			FieldManager:    applicationDeveloper,
 			FieldValidation: meta.FieldValidationStrict,

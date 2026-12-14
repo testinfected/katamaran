@@ -2,6 +2,14 @@
 
 ## 2026-12-14
 
+* **Creation** [2026-12-14T05:20:56Z]: Documented concept `decisions/0015-ownership-and-labels.md` (ADR-0015: Ownership in owner references, selection in fixed labels). — Ownership and labels of the resources Katamaran creates.
+* **Update** [2026-12-14T05:18:28Z]: Updated concept `reference/kubevela-features.md`. — KubeVela's owner labels and their migration.
+* **Update** [2026-12-14T05:12:28Z]: Updated concept `reference/kubevela-features.md`. — What KubeVela's ResourceTracker is for, and its types.
+* **Update** [2026-12-14T05:04:08Z]: Updated concept `domain/glossary.md`. — Details, for spec 0002.
+* **Update** [2026-12-14T04:57:40Z]: Updated concept `reference/kubevela-features.md`. — The fields of KubeVela's Application status.
+* **Update** [2026-12-14T04:48:15Z]: Updated concept `domain/glossary.md`. — Reconciling, for spec 0002.
+* **Update** [2026-12-14T04:42:32Z]: Updated concept `domain/glossary.md`. — Stalled, for spec 0002.
+* **Update** [2026-12-14T04:29:33Z]: Updated concept `domain/glossary.md`. — Ready, for spec 0002.
 * **Update** [2026-12-14T04:22:12Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — The acceptance tests run on both versions at the same time.
 * **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Accepted at the close of spec 0001.
 * **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0008-validate-with-the-crd-schema.md`. — Accepted at the close of spec 0001.

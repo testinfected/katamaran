@@ -3,7 +3,7 @@ type: Fact
 title: KubeVela features
 description: "What KubeVela (master, 1.12 pre-release) and the OAM spec offer, by area, marking what ships, what is new in 1.12, what is behind a feature gate and what is only proposed: a reference for deciding what Katamaran keeps, changes or drops."
 tags: [reference, kubevela, oam]
-generated: { by: agent/claude, at: "2026-12-12T04:30:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:18:28Z" }
 status: stable
 ---
 
@@ -159,8 +159,30 @@ top and, in 1.12, became the primary way to pin.
 
 ## Delivery, apply and garbage collection
 
-- ResourceTracker records what each Application applied, for garbage
-  collection, at app, version and component-revision level.
+- ResourceTracker, a cluster-scoped object, records what each Application
+  applied. It does what owner references can't:
+  - garbage-collects what a new render no longer contains, such as the
+    resources of a removed or renamed component;
+  - reaches resources in other namespaces and clusters, with a finalizer
+    on the Application;
+  - covers any kind a CUE definition renders, which can't each be watched:
+    drift is corrected by reapplying the recorded resources ("state keep");
+  - backs the policies on ownership: `shared-resource`, `take-over`,
+    `apply-once`, `garbage-collect`.
+- Ownership is read from labels, not owner references, which can't cross
+  namespaces or clusters. `owner.oam.dev/kind`, `name`, `namespace` and
+  `uid` name any owner, an Application or a Component in the spoke agent.
+  They were added beside `app.oam.dev/name` and `namespace`, which an
+  Application's resources used to carry alone and its trackers still carry.
+  A resource with only the old labels falls back to them; one with an
+  incomplete `owner.oam.dev/*` set is treated as nobody's. Five pieces of
+  migration code carry the change, until the oldest supported release
+  writes the new labels.
+- Its three types: `root`, resources deleted only with the Application;
+  `versioned`, the resources of one Application generation, deleted once
+  that version is no longer used; `component-revision`, the revisions of
+  the components. The library, `pkg/resourcekeeper`, knows no owner kind
+  and is meant to become a module of its own.
 - Drift correction: the desired state is reapplied continuously.
 - Three-way merge by default, or replace; owner checks stop two apps
   fighting over a resource.
@@ -183,6 +205,18 @@ top and, in 1.12, became the primary way to pin.
 - Policies can take over health checking (`manageHealthCheck`).
 - The app phase is `running` only when everything is healthy; status
   metrics.
+- *Status fields:* the phase is `status.status`, one of `starting`,
+  `rendering`, `generatingPolicy`, `runningWorkflow`, `workflowSuspending`,
+  `workflowTerminated`, `workflowFailed`, `running`, `unhealthy` and
+  `deleting`: most name a stage of the workflow. `status.services[]` has one
+  entry per component, with `healthy`, `workloadHealthy`, `message`,
+  `details` and the same per trait. Conditions follow crossplane's style:
+  `Ready`, derived from the phase, `Synced`, and an error condition per
+  failed stage (`Parsed`, `Revision`, `Policy`, `Render`, `Workflow`).
+  Besides `observedGeneration`, the status holds the workflow's state, the
+  latest revision, the applied resources and the policies.
+- *No stalled state:* a failed workflow has its phase, but a component that
+  never becomes healthy stays `unhealthy`, like one that is starting.
 - *proposed:* ObservabilityDefinition (KEP-2.12).
 
 ## Workflow

@@ -82,7 +82,8 @@ spec:
   also get the recommended labels `app.kubernetes.io/managed-by: katamaran`
   and `app.kubernetes.io/part-of: <application>`, so generic tools group
   them; the other `app.kubernetes.io/*` labels are left to the application
-  developer.
+  developer
+  ([ADR-0015](../../knowledge/decisions/0015-ownership-and-labels.md)).
 - A component gives *properties*: the values of its type's *parameters*, as
   in KubeVela ([glossary](../../knowledge/domain/glossary.md)).
 - Invalid Applications are rejected by the CRD schema while `stateless` is

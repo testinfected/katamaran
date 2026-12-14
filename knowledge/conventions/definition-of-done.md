@@ -3,7 +3,7 @@ type: Process
 title: Definition of done
 description: "What every step of a spec's tasks.md must meet before it is done: a common list for every step, plus additions for the API, the controller and end-to-end tests."
 tags: [conventions, process, quality, sdd]
-generated: { by: agent/claude, at: "2026-12-13T04:30:02Z" }
+generated: { by: agent/claude, at: "2026-12-14T04:05:47Z" }
 status: draft
 ---
 
@@ -50,6 +50,12 @@ spec `0001`'s `tasks.md`. It changes as we learn, like any concept.
 - Created resources have owner references, and secondary resources are
   watched rather than polled.
 - The controller is granted only the permissions it uses.
+- A test of a guard, such as leaving a foreign resource alone, sets up the
+  case only that guard stops. Otherwise another rule of the API server, such
+  as an immutable field, can reject the change first and the test passes
+  without the guard.
+- After the acceptance tests, the manager logs no reconcile error that
+  repeats: tests can pass while the controller retries in a loop.
 - Log messages follow the Kubernetes style: a capital letter, no final
   period, past tense, the object type named, balanced key-value pairs.
 - There is no code coverage target: the scenarios and the tests at each level

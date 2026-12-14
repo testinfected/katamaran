@@ -1,5 +1,17 @@
 # Log
 
+## 2026-12-14
+
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Accepted at the close of spec 0001.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0008-validate-with-the-crd-schema.md`. — Accepted at the close of spec 0001.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0007-write-resources-with-server-side-apply.md`. — Accepted at the close of spec 0001.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Accepted at the close of spec 0001.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0005-controller-runtime.md`. — Accepted at the close of spec 0001.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — CI runs the acceptance tests on the oldest and newest supported Kubernetes.
+* **Update** [2026-12-14T04:13:33Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Supported Kubernetes versions: the three latest minor releases, the oldest and newest tested.
+* **Update** [2026-12-14T04:05:47Z]: Updated concept `conventions/definition-of-done.md`. — Lessons of spec 0001: tests that reach the guard, and reconcile errors in the logs.
+* **Update** [2026-12-14T04:05:34Z]: Updated concept `domain/glossary.md`. — Where the terms of spec 0001 are in the code; foreign resource.
+
 ## 2026-12-13
 
 * **Update** [2026-12-13T23:10:05Z]: Updated concept `project/open-questions.md`. — Reconciliation in a terminating namespace.

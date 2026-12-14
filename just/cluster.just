@@ -7,11 +7,12 @@ import "kind.just"
 _:
     just --justfile {{ justfile() }} --list cluster
 
-# Create a Kind cluster, on the IPv4-only Podman network the clusters share
+# Create a Kind cluster, on the IPv4-only Podman network the clusters share, with the newest supported Kubernetes unless given another node image
 [arg("cluster", long="cluster")]
-create cluster=kind_cluster:
+[arg("image", long="image")]
+create cluster=kind_cluster image=newest_node_image:
     podman network exists ${KIND_EXPERIMENTAL_PODMAN_NETWORK} || podman network create ${KIND_EXPERIMENTAL_PODMAN_NETWORK}
-    kind get clusters 2>/dev/null | grep -qx {{ cluster }} || systemd-run --user --scope --quiet -p Delegate=yes kind create cluster --name {{ cluster }} --config {{ justfile_directory() / "test/acceptance/kind.yaml" }} --kubeconfig {{ kubeconfig(cluster) }}
+    kind get clusters 2>/dev/null | grep -qx {{ cluster }} || systemd-run --user --scope --quiet -p Delegate=yes kind create cluster --name {{ cluster }} --image {{ image }} --config {{ justfile_directory() / "test/acceptance/kind.yaml" }} --kubeconfig {{ kubeconfig(cluster) }}
 
 # Delete a Kind cluster and its kubeconfig, and the network once no cluster is left on it
 [arg("cluster", long="cluster")]

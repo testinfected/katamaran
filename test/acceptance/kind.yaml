@@ -1,6 +1,5 @@
 # The Kind cluster of the acceptance tests (ADR-0006, ADR-0009): IPv4 only,
-# kube-proxy in nftables mode. The node image follows the minor version of
-# k8s.io/api in go.mod; it is the one Kind's release lists for that version.
+# kube-proxy in nftables mode. `just cluster create` gives the node image.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 networking:
@@ -8,4 +7,3 @@ networking:
   kubeProxyMode: nftables
 nodes:
   - role: control-plane
-    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5

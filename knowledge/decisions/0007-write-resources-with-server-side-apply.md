@@ -3,8 +3,9 @@ type: Decision
 title: "ADR-0007: Write resources with server-side apply"
 description: "Katamaran writes the resources of an Application with server-side apply under the field manager katamaran, with the Application as controller owner, never changes a resource it doesn't control, and relies on owner references for deletion."
 tags: [adr, reconciliation, kubernetes]
-generated: { by: agent/claude, at: "2026-12-13T04:09:34Z" }
-status: draft
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+status: stable
+decided: 2026-12-14
 ---
 
 ## Context

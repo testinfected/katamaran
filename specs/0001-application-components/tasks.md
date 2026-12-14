@@ -39,7 +39,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | 3 | Ports become a Service | done |
 | 4 | Reject invalid Applications | done |
 | 5 | Leave foreign resources alone | done |
-| 6 | Close the feature | todo |
+| 6 | Close the feature | done |
 
 ## Step 1 — Walking skeleton: one component becomes a Deployment
 
@@ -211,10 +211,11 @@ Deployment.
     [M1](../milestones/m1-first-application.md).
   - **Knowledge:** the glossary terms of this spec say where they are in
     the code; what we learned goes into the bundle; the ADRs of the plan
-    (0005 to 0009) are proposed for acceptance.
+    (0005 to 0009) are accepted, after ADR-0006 settled the supported
+    Kubernetes versions.
 - **Depends on:** steps 1 to 5.
 - **Done when:**
-  - [ ] No scenario of the spec is tagged `@wip`, and `just ci` passes on a
+  - [x] No scenario of the spec is tagged `@wip`, and `just ci` passes on a
     fresh cluster.
-  - [ ] The spec is `done` in the spec and in M1.
-  - [ ] The bundle is current, and `just lint` passes.
+  - [x] The spec is `done` in the spec and in M1.
+  - [x] The bundle is current, and `just lint` passes.

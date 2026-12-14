@@ -120,11 +120,13 @@ rendering of `stateless` in package `internal/component/stateless`.
    what it owned.
 2. For each component, render the desired resources: a pure function from
    the component and the Application's name to a Deployment, and to a
-   Service when there are ports. It is unit-tested.
+   Service when the component is exposed, as it has ports
+   (`stateless.Exposed`). It is unit-tested.
 3. For each desired resource:
    1. Get the existing resource of that kind and name.
    2. If it exists and its controller reference isn't this Application, leave
-      it alone, log it and record a `Warning` event on the Application.
+      it alone, log it and record a `Warning` event on the Application,
+      with the reason `ResourceConflict`.
       Reporting it in the status is spec `0002`.
    3. Otherwise apply it with **server-side apply**, field manager
       `katamaran`, with an owner reference to the Application marked as
@@ -232,10 +234,10 @@ The `config/` manifests are plain YAML
 - **Undefined steps fail the run:** Godog runs in strict mode.
 - **Scenarios not built yet** are tagged `@wip` and skipped. Each step of
   `tasks.md` removes the tag from the scenarios it makes pass.
-- **Kubernetes versions:** one version for now, the minor of the
-  `k8s.io/api` module in `go.mod`, which envtest already uses. Kind runs the
-  matching pinned node image. A supported range is decided before the first
-  release.
+- **Kubernetes versions:** the three latest minor releases, the newest
+  being the minor of the `k8s.io/api` module in `go.mod`, which envtest
+  already uses. `just ci` runs the acceptance tests on the oldest and the
+  newest, each with its pinned Kind node image (ADR-0006).
 
 **New `just` recipes**, each added by the step that needs it: `generate`
 (`controller-gen`), `test` (unit and envtest), the `cluster` module with

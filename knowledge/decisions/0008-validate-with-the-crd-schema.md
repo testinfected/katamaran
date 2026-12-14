@@ -3,8 +3,9 @@ type: Decision
 title: "ADR-0008: Validate Applications with the CRD schema"
 description: "While every component type is built in, Applications are validated by the CRD schema only, with typed properties and CEL rules; a validating webhook takes over once definitions exist."
 tags: [adr, api, validation]
-generated: { by: agent/claude, at: "2026-12-13T04:09:34Z" }
-status: draft
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+status: stable
+decided: 2026-12-14
 ---
 
 ## Context

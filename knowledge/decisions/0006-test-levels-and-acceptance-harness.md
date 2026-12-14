@@ -3,8 +3,9 @@ type: Decision
 title: "ADR-0006: Test levels and acceptance harness"
 description: "Katamaran is tested at three levels: unit tests, integration tests with envtest, and acceptance tests on a Kind cluster written as Gherkin fixtures and run with Godog, with our own step definitions and cluster setup in just recipes."
 tags: [adr, testing, sdd, kubernetes]
-generated: { by: agent/claude, at: "2026-12-13T23:10:05Z" }
-status: draft
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+status: stable
+decided: 2026-12-14
 ---
 
 ## Context
@@ -88,9 +89,12 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   rejection no step checked fails.
 - Scenarios not built yet are tagged `@wip` and skipped. The step of
   `tasks.md` that makes a scenario pass removes its tag.
-- One Kubernetes version is tested for now: the minor version of the
-  `k8s.io/api` module in `go.mod`, which envtest also uses, with the
-  matching pinned Kind node image.
+- Katamaran supports the three latest minor releases of Kubernetes, the
+  window in which Kubernetes itself ships fixes. The newest is the minor
+  version of the `k8s.io/api` module in `go.mod`, which envtest also uses.
+- The acceptance tests run on the oldest and the newest supported version,
+  each on a Kind node image pinned by digest, the one Kind's release lists
+  for that version. A developer's cluster runs the newest.
 - Kind runs on Podman ([ADR-0009](0009-images-with-ko-and-podman.md)).
 
 ## Consequences
@@ -110,8 +114,3 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   acceptance tests cover what a user sees.
 - Several Kind clusters can later back multi-cluster tests, and vcluster or
   KWOK can be added for isolation or scale without changing the tests.
-
-## Open questions
-
-1. **Supported Kubernetes versions:** which range is supported and tested
-   from the first release on, and through which Kind node images?

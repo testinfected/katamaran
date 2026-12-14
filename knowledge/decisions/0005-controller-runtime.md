@@ -3,8 +3,9 @@ type: Decision
 title: "ADR-0005: Build on controller-runtime"
 description: "Katamaran is a Go operator built on controller-runtime used directly, with controller-gen and envtest as tools, a layout of our own and plain YAML deployment manifests, without the Kubebuilder scaffold."
 tags: [adr, implementation, go, kubernetes]
-generated: { by: agent/claude, at: "2026-12-13T21:42:18Z" }
-status: draft
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+status: stable
+decided: 2026-12-14
 ---
 
 ## Context

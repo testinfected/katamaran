@@ -116,10 +116,14 @@ ci-runner:
     echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "${GITHUB_ENV:-/dev/null}"
     XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user start podman.socket
 
-# Run every check a change must pass, the acceptance tests on a fresh cluster of their own
-ci: lint test
+# Run every check a change must pass, the acceptance tests on fresh clusters of their own, with the oldest and newest supported Kubernetes
+ci: lint test (ci-acceptance oldest_node_image) (ci-acceptance newest_node_image)
+
+# Run the acceptance tests on a fresh cluster of their own, from a node image
+[private]
+ci-acceptance image:
     just cluster delete --cluster {{ ci_cluster }}
-    just cluster create --cluster {{ ci_cluster }}
+    just cluster create --cluster {{ ci_cluster }} --image {{ image }}
     just deploy --cluster {{ ci_cluster }}
     just acceptance --cluster {{ ci_cluster }}
     just cluster delete --cluster {{ ci_cluster }}

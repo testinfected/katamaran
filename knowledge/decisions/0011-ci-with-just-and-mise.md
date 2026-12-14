@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0011: CI with just and mise"
 description: "The CI pipeline is a set of just recipes with tools pinned by mise, run the same way locally and on GitHub Actions, whose workflows only install mise and call a recipe."
 tags: [adr, ci, build]
-generated: { by: agent/claude, at: "2026-12-13T21:28:17Z" }
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
 status: draft
 ---
 
@@ -44,7 +44,9 @@ by **mise**, and run it on **GitHub Actions** as a thin wrapper:
 
 - `just ci` runs everything a change must pass: lint, unit and integration
   tests, and the acceptance tests on a Kind cluster it creates and deletes,
-  `katamaran-ci`, apart from the cluster a developer works with. Each stage
+  `katamaran-ci`, apart from the cluster a developer works with, once for
+  the oldest and once for the newest supported Kubernetes
+  ([ADR-0006](0006-test-levels-and-acceptance-harness.md)). Each stage
   is also a recipe of its own.
 - A workflow installs mise with its GitHub Action, then calls recipes.
   Workflows hold no logic of their own beyond triggers, permissions,

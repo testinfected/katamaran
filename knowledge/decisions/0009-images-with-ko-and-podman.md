@@ -3,8 +3,9 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-13T20:43:03Z" }
-status: draft
+generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+status: stable
+decided: 2026-12-14
 ---
 
 ## Context

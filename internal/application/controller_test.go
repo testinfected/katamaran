@@ -19,10 +19,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
-	"github.com/testinfected/katamaran/api/v1alpha1"
-	"github.com/testinfected/katamaran/internal/application"
-	"github.com/testinfected/katamaran/internal/scheme"
-	"github.com/testinfected/katamaran/internal/testenv"
+	"github.com/testinfected/kogg/api/v1alpha1"
+	"github.com/testinfected/kogg/internal/application"
+	"github.com/testinfected/kogg/internal/scheme"
+	"github.com/testinfected/kogg/internal/testenv"
 )
 
 // k8s is a client of the envtest API server, on which the controller runs.
@@ -138,7 +138,7 @@ func TestComponentBecomesADeploymentOwnedByTheApplication(t *testing.T) {
 		HaveField("Controller", HaveValue(BeTrue())),
 	)))
 	g.Expect(deployment.ManagedFields).To(ContainElement(And(
-		HaveField("Manager", "katamaran"),
+		HaveField("Manager", "kogg"),
 		HaveField("Operation", meta.ManagedFieldsOperationApply),
 	)))
 }
@@ -246,10 +246,10 @@ func eventuallyConflict(t *testing.T, ns, name, kind string) {
 func TestDeploymentCreatedBySomeoneElseIsLeftUnchanged(t *testing.T) {
 	g := NewWithT(t)
 	ns := newNamespace(t)
-	// Katamaran's own labels, so that only the ownership check protects it:
+	// Kogg's own labels, so that only the ownership check protects it:
 	// a different selector would already make the apply fail, as a
 	// Deployment's selector can't change
-	labels := map[string]string{"katamaran.io/application": "shop", "katamaran.io/component": "web"}
+	labels := map[string]string{"kogg.io/application": "shop", "kogg.io/component": "web"}
 	foreign := &apps.Deployment{
 		Name: "web", Namespace: ns,
 		Spec: apps.DeploymentSpec{

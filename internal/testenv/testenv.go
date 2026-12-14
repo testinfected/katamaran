@@ -1,5 +1,5 @@
 // Package testenv starts the API server of the envtest tests, with
-// Katamaran's CRDs installed (ADR-0006).
+// Kogg's CRDs installed (ADR-0006).
 package testenv
 
 import (
@@ -13,7 +13,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/envtest"
 )
 
-// Start starts an API server and etcd, with Katamaran's CRDs installed, and
+// Start starts an API server and etcd, with Kogg's CRDs installed, and
 // returns how to reach and stop them.
 func Start() (*rest.Config, func(), error) {
 	if os.Getenv("KUBEBUILDER_ASSETS") == "" {

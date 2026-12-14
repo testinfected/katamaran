@@ -1,6 +1,6 @@
 //go:build acceptance
 
-// Package service holds the acceptance steps on the Services Katamaran
+// Package service holds the acceptance steps on the Services Kogg
 // creates.
 package service
 
@@ -13,7 +13,7 @@ import (
 	core "k8s.io/api/core/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // services are the columns of a table of Services.

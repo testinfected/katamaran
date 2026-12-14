@@ -1,18 +1,18 @@
 ---
 type: Decision
 title: "ADR-0014: License under Apache 2.0"
-description: "Katamaran is licensed under the Apache License 2.0, like Kubernetes, controller-runtime and KubeVela, for its patent grant and contribution terms, with a NOTICE file naming the copyright holder, no contributor agreement and no file headers."
+description: "Kogg is licensed under the Apache License 2.0, like Kubernetes, controller-runtime and KubeVela, for its patent grant and contribution terms, with a NOTICE file naming the copyright holder, no contributor agreement and no file headers."
 tags: [adr, license]
-generated: { by: agent/claude, at: "2026-12-13T21:08:51Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
 ## Context
 
-Katamaran needs a license before its code is published. The GitHub
+Kogg needs a license before its code is published. The GitHub
 repository was created with the BSD 3-Clause license.
 
-Katamaran sits in the Kubernetes ecosystem: it depends on
+Kogg sits in the Kubernetes ecosystem: it depends on
 `controller-runtime`, `controller-tools` and the `k8s.io` modules, and it is
 compared with KubeVela ([ADR-0003](0003-clean-slate-oam-runtime.md)). These
 projects, and most projects of the CNCF, are under the Apache License 2.0,
@@ -34,7 +34,7 @@ The options considered:
 
 ## Decision
 
-We will license Katamaran under the **Apache License 2.0**:
+We will license Kogg under the **Apache License 2.0**:
 
 - `LICENSE` at the root of the repository holds the text of the license,
   unchanged, in place of the BSD 3-Clause license of the first commit.
@@ -43,7 +43,7 @@ We will license Katamaran under the **Apache License 2.0**:
   covers what is contributed.
 - A `NOTICE` file at the root names the copyright holder of the project, as
   the Apache Software Foundation does: `LICENSE` stays the canonical text,
-  and section 4(d) of the license makes whoever redistributes Katamaran keep
+  and section 4(d) of the license makes whoever redistributes Kogg keep
   the `NOTICE` file.
 - Source files carry no license header.
 - Code adapted from another project keeps its license header and says that
@@ -54,11 +54,11 @@ We will license Katamaran under the **Apache License 2.0**:
 - Users and contributors get an explicit patent license, and companies in
   the ecosystem can adopt and contribute under the license they already
   approve.
-- Katamaran's license matches those of its dependencies and of the projects
+- Kogg's license matches those of its dependencies and of the projects
   it is compared with, and leaves a donation to the CNCF possible.
-- Every copy of Katamaran carries its copyright holder, through the `NOTICE`
+- Every copy of Kogg carries its copyright holder, through the `NOTICE`
   file.
-- Katamaran can't be combined into GPLv2-only software.
+- Kogg can't be combined into GPLv2-only software.
 - The license is longer to read than BSD 3-Clause.
 
 ## Open questions

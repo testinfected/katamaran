@@ -1,6 +1,6 @@
 //go:build acceptance
 
-// Package deployment holds the acceptance steps on the Deployments Katamaran
+// Package deployment holds the acceptance steps on the Deployments Kogg
 // creates.
 package deployment
 
@@ -14,7 +14,7 @@ import (
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // Steps are the steps on Deployments.
@@ -24,14 +24,14 @@ type Steps struct {
 
 // Register registers the steps for a scenario.
 func (s Steps) Register(sc *godog.ScenarioContext) {
-	sc.Step(`^the Deployment "([^"]*)" created without Katamaran, running "([^"]*)"$`, s.createForeign)
+	sc.Step(`^the Deployment "([^"]*)" created without Kogg, running "([^"]*)"$`, s.createForeign)
 	sc.Step(`^the Deployments are:$`, s.expectDeployments)
 	sc.Step(`^there are no Deployments$`, s.expectNoDeployments)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the environment:$`, s.expectEnvironment)
 	sc.Step(`^the container of the Deployment "([^"]*)" has the ports:$`, s.expectPorts)
 }
 
-// createForeign creates a Deployment as someone else than Katamaran would,
+// createForeign creates a Deployment as someone else than Kogg would,
 // with labels of their own and no owner.
 func (s Steps) createForeign(ctx context.Context, name, image string) error {
 	labels := map[string]string{"app": name}

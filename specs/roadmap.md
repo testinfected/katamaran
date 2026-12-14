@@ -1,6 +1,6 @@
 # Roadmap
 
-The milestones of Katamaran, in delivery order. Each milestone groups several
+The milestones of Kogg, in delivery order. Each milestone groups several
 specs; the workflow is described in
 [ADR-0002](../knowledge/decisions/0002-spec-driven-development-workflow.md).
 

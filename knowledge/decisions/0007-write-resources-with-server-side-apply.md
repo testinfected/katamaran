@@ -1,16 +1,16 @@
 ---
 type: Decision
 title: "ADR-0007: Write resources with server-side apply"
-description: "Katamaran writes the resources of an Application with server-side apply under the field manager katamaran, with the Application as controller owner, never changes a resource it doesn't control, and relies on owner references for deletion."
+description: "Kogg writes the resources of an Application with server-side apply under the field manager kogg, with the Application as controller owner, never changes a resource it doesn't control, and relies on owner references for deletion."
 tags: [adr, reconciliation, kubernetes]
-generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: stable
-decided: 2026-12-14
+decided: "2026-12-14"
 ---
 
 ## Context
 
-Katamaran turns each component of an Application into Kubernetes resources,
+Kogg turns each component of an Application into Kubernetes resources,
 such as a Deployment and a Service
 (spec `specs/0001-application-components`). The
 controller writes them on every reconciliation, so writing must be
@@ -19,7 +19,7 @@ such as an autoscaler owning `replicas` later.
 
 A resource with the name a component would use may already exist, created by
 someone else or by another Application in the same namespace. The spec
-requires Katamaran to leave such resources alone.
+requires Kogg to leave such resources alone.
 
 The ways to write a resource with `controller-runtime`:
 
@@ -35,28 +35,28 @@ Kubernetes garbage collector, or on a finalizer that deletes explicitly.
 
 ## Decision
 
-We will write every resource Katamaran creates with **server-side apply**,
-under the field manager `katamaran`, sending the whole desired state of the
-fields Katamaran manages.
+We will write every resource Kogg creates with **server-side apply**,
+under the field manager `kogg`, sending the whole desired state of the
+fields Kogg manages.
 
 - Every resource created for an Application has an owner reference to it,
   marked as controller.
-- Before applying, Katamaran reads the existing resource. If it exists and
-  its controller reference isn't the Application, Katamaran leaves it
+- Before applying, Kogg reads the existing resource. If it exists and
+  its controller reference isn't the Application, Kogg leaves it
   unchanged, logs it and records a `Warning` event on the Application.
-- Once ownership is checked, Katamaran forces conflicts, so it takes back
+- Once ownership is checked, Kogg forces conflicts, so it takes back
   the fields it manages from other managers.
-- Deletion relies on owner references and the garbage collector. Katamaran
+- Deletion relies on owner references and the garbage collector. Kogg
   adds no finalizer until something that owner references can't cover needs
   one, such as resources in another namespace or cluster.
 
 ## Consequences
 
-- Reconciliation is idempotent, and only the fields Katamaran sets are
+- Reconciliation is idempotent, and only the fields Kogg sets are
   managed by it: other controllers keep their fields.
-- When Katamaran stops setting a field, server-side apply removes it, which
+- When Kogg stops setting a field, server-side apply removes it, which
   keeps resources in step with the Application.
-- A resource Katamaran didn't create is never taken over, even when names
+- A resource Kogg didn't create is never taken over, even when names
   clash. The conflict must be made visible: the event now, the status with
   spec `0002-application-status`.
 - The ownership check and the apply are two requests: a resource created

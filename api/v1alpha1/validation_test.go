@@ -10,7 +10,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 
-	"github.com/testinfected/katamaran/internal/testenv"
+	"github.com/testinfected/kogg/internal/testenv"
 )
 
 // k8s is a client of the envtest API server, which has the generated CRD.
@@ -39,7 +39,7 @@ func run(m *testing.M) int {
 func application(t *testing.T, name, components string) *unstructured.Unstructured {
 	t.Helper()
 	doc := fmt.Sprintf(`
-apiVersion: katamaran.io/v1alpha1
+apiVersion: kogg.io/v1alpha1
 kind: Application
 metadata:
   name: %s

@@ -3,14 +3,14 @@ type: Decision
 title: "ADR-0009: Images with ko, containers with Podman"
 description: "The manager image is built with ko, which resolves ko:// image references in the plain YAML manifests to digests, and containers, Kind's nodes included, run with Podman rather than Docker."
 tags: [adr, build, containers]
-generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: stable
-decided: 2026-12-14
+decided: "2026-12-14"
 ---
 
 ## Context
 
-Katamaran's manager runs as a Deployment, from a container image built from
+Kogg's manager runs as a Deployment, from a container image built from
 the Go module ([ADR-0005](0005-controller-runtime.md)). The image is built
 for the acceptance tests on Kind
 ([ADR-0006](0006-test-levels-and-acceptance-harness.md)) and for releases.
@@ -43,7 +43,7 @@ We will build the manager image with **`ko`**, and run containers with
 **Podman** rather than Docker.
 
 - The manifests in `config/` reference the manager image as
-  `ko://github.com/testinfected/katamaran/cmd/katamaran`. `ko resolve`
+  `ko://github.com/testinfected/kogg/cmd/kogg`. `ko resolve`
   produces the install file of a release; `ko apply` deploys to a cluster.
 - For the acceptance tests, `ko resolve` builds the image into Podman
   (`KO_DOCKER_REPO=ko.local`, with `DOCKER_HOST` on Podman's socket); the
@@ -68,7 +68,7 @@ We will build the manager image with **`ko`**, and run containers with
 - The `cluster` module of the justfile creates, deletes and lists the
   clusters: `just cluster create`, `delete` and `list`. Its recipes, and
   those that deploy or test, work on the cluster given with
-  `--cluster <name>`, `katamaran` by default. Clusters share the Podman
+  `--cluster <name>`, `kogg` by default. Clusters share the Podman
   network, which is deleted with the last of them.
 - The images the acceptance tests run, such as `nginx` for a component that
   must answer and `curlimages/curl` to call it, are pinned by digest in the
@@ -84,7 +84,7 @@ We will build the manager image with **`ko`**, and run containers with
   changes between builds without overlays.
 - Images are small, have no shell and run as non-root.
 - Nothing but Go can be added to the image without a base image of our own.
-  Katamaran is pure Go, CUE's evaluator included.
+  Kogg is pure Go, CUE's evaluator included.
 - Contributors learn `ko://` references and `KO_DOCKER_REPO`.
 - Kind's Podman provider is experimental: a Kind or Podman upgrade may break
   the acceptance cluster.

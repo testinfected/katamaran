@@ -1,4 +1,4 @@
-// Package logging sets up Katamaran's logs: a logr.Logger, as
+// Package logging sets up Kogg's logs: a logr.Logger, as
 // controller-runtime expects, over log/slog, with Charm's log as the handler
 // (ADR-0012).
 package logging

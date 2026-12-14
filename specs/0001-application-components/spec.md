@@ -6,16 +6,16 @@ status: done    # draft → in-progress → done
 
 ## Goal
 
-The core of Katamaran ([overview](../../knowledge/project/overview.md)): an
+The core of Kogg ([overview](../../knowledge/project/overview.md)): an
 application developer describes an application as one Application made of
-components, and Katamaran runs it on Kubernetes. This is the first spec of
+components, and Kogg runs it on Kubernetes. This is the first spec of
 milestone [M1 — First application](../milestones/m1-first-application.md).
 
 Every component uses the built-in `stateless` type. An Application looks
 like this:
 
 ```yaml
-apiVersion: katamaran.io/v1alpha1
+apiVersion: kogg.io/v1alpha1
 kind: Application
 metadata:
   name: shop
@@ -50,7 +50,7 @@ spec:
   without being exposed, so that workers stay internal.
 - As an application developer, I want a mistake in my Application to be
   rejected when I apply it, so that I fix it before anything is deployed.
-- As an application developer, I want Katamaran to leave alone the resources
+- As an application developer, I want Kogg to leave alone the resources
   it didn't create, so that it never takes over workloads managed by someone
   else.
 
@@ -61,9 +61,9 @@ spec:
 - `stateless` takes the parameters `image`, `ports`, `replicas` and `env`,
   and nothing more until a fixture needs it
   ([M1](../milestones/m1-first-application.md)).
-- Resources are in the `katamaran.io` API group
+- Resources are in the `kogg.io` API group
   ([ADR-0004](../../knowledge/decisions/0004-api-group.md)).
-- Katamaran is a clean-slate runtime that eases the transition from KubeVela
+- Kogg is a clean-slate runtime that eases the transition from KubeVela
   ([ADR-0003](../../knowledge/decisions/0003-clean-slate-oam-runtime.md)): an
   Application keeps KubeVela's shape (`components`, `name`, `type`,
   `properties`) where nothing argues against it.
@@ -76,10 +76,10 @@ spec:
   other components reach it by that name, as in KubeVela. When two
   Applications in one namespace have a component of the same name, the
   second leaves the first's resources alone.
-- Resources and pods are labelled with `katamaran.io/application` and
-  `katamaran.io/component`, which are the only labels selectors use: a
+- Resources and pods are labelled with `kogg.io/application` and
+  `kogg.io/component`, which are the only labels selectors use: a
   selector can't change once a Deployment exists, so its keys are ours. They
-  also get the recommended labels `app.kubernetes.io/managed-by: katamaran`
+  also get the recommended labels `app.kubernetes.io/managed-by: kogg`
   and `app.kubernetes.io/part-of: <application>`, so generic tools group
   them; the other `app.kubernetes.io/*` labels are left to the application
   developer
@@ -96,11 +96,11 @@ spec:
 | --- | --- |
 | Each component of an Application becomes a Deployment named after the component, running its image with its replicas and environment. | `fixtures/deploy-components.feature` |
 | `replicas` defaults to 1. | `fixtures/deploy-components.feature` |
-| The resources created for a component are owned by the Application, labelled with its Application and component, and select their pods with Katamaran's labels only. | `fixtures/deploy-components.feature` |
+| The resources created for a component are owned by the Application, labelled with its Application and component, and select their pods with Kogg's labels only. | `fixtures/deploy-components.feature` |
 | A component that declares ports gets a Service named after the component, exposing those ports. | `fixtures/expose-ports.feature` |
 | A component without ports gets no Service. | `fixtures/expose-ports.feature` |
 | An Application with an unknown type, a missing image, a duplicate component name, an invalid port, several ports not all named, or a name longer than 63 characters is rejected when applied, and nothing is created. | `fixtures/reject-invalid-applications.feature` |
-| A Deployment or Service that Katamaran didn't create is left unchanged, even when its name is the one a component would use. | `fixtures/leave-foreign-resources.feature` |
+| A Deployment or Service that Kogg didn't create is left unchanged, even when its name is the one a component would use. | `fixtures/leave-foreign-resources.feature` |
 
 ## Out of scope
 

@@ -1,15 +1,15 @@
 ---
 type: Decision
 title: "ADR-0012: Logging"
-description: "Katamaran logs through logr over log/slog with Charm's log as the handler: JSON in the cluster, text on a terminal, every verbosity level as debug, shared by controller-runtime and klog."
+description: "Kogg logs through logr over log/slog with Charm's log as the handler: JSON in the cluster, text on a terminal, every verbosity level as debug, shared by controller-runtime and klog."
 tags: [adr, logging, observability]
-generated: { by: agent/claude, at: "2026-12-13T05:20:02Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
 ## Context
 
-Katamaran's manager is built on `controller-runtime`
+Kogg's manager is built on `controller-runtime`
 ([ADR-0005](0005-controller-runtime.md)), which logs through `logr`, an
 interface with a backend chosen by the program. `client-go` logs through
 `klog`, which can be redirected to a `logr` logger. The
@@ -17,7 +17,7 @@ interface with a backend chosen by the program. `client-go` logs through
 messages in the Kubernetes style, with key-value pairs.
 
 Logs are read in two places: in the cluster, where they are collected and
-searched, and on a terminal while developing. A `katamaran` CLI may come
+searched, and on a terminal while developing. A `kogg` CLI may come
 later, and would use the charm.sh libraries for its output
 ([open questions](../project/open-questions.md)).
 
@@ -47,7 +47,7 @@ handler**, set up by `internal/logging`:
 - `--log-level` chooses the lowest level logged: `debug`, `info`, `warn` or
   `error`, `info` by default. Every `logr` verbosity level counts as debug,
   so `debug` shows all of them.
-- The same logger serves Katamaran, `controller-runtime` and `klog`.
+- The same logger serves Kogg, `controller-runtime` and `klog`.
 - Entries carry a timestamp in RFC 3339 format.
 
 ## Consequences

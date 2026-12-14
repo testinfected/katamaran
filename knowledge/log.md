@@ -2,6 +2,26 @@
 
 ## 2026-12-14
 
+* **Update** [2026-12-14T05:44:00Z]: Updated concept `decisions/0004-api-group.md`. — The API group is named after the project's own domain, kogg.io.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `reference/kubevela-features.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `project/overview.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `project/open-questions.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `domain/glossary.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0015-ownership-and-labels.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0014-license-under-apache-2.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0013-test-assertions-with-gomega.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0012-logging.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0011-ci-with-just-and-mise.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0010-release-with-goreleaser.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0009-images-with-ko-and-podman.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0007-write-resources-with-server-side-apply.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0006-test-levels-and-acceptance-harness.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:47Z]: Updated concept `decisions/0005-controller-runtime.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:46Z]: Updated concept `decisions/0004-api-group.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:46Z]: Updated concept `decisions/0003-clean-slate-oam-runtime.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:46Z]: Updated concept `decisions/0001-record-architecture-decisions.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:46Z]: Updated concept `conventions/repository.md`. — Katamaran is renamed Kogg.
+* **Update** [2026-12-14T05:43:46Z]: Updated concept `conventions/knowledge-bundle.md`. — Katamaran is renamed Kogg.
 * **Creation** [2026-12-14T05:20:56Z]: Documented concept `decisions/0015-ownership-and-labels.md` (ADR-0015: Ownership in owner references, selection in fixed labels). — Ownership and labels of the resources Katamaran creates.
 * **Update** [2026-12-14T05:18:28Z]: Updated concept `reference/kubevela-features.md`. — KubeVela's owner labels and their migration.
 * **Update** [2026-12-14T05:12:28Z]: Updated concept `reference/kubevela-features.md`. — What KubeVela's ResourceTracker is for, and its types.

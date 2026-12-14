@@ -3,14 +3,14 @@ type: Decision
 title: "ADR-0001: Record architecture decisions"
 description: We record architecturally significant decisions as Nygard-style ADRs stored as OKF Decision concepts in the knowledge bundle.
 tags: [adr, decisions, process]
-generated: { by: agent/claude, at: "2026-12-12T04:30:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:46Z" }
 status: stable
 decided: "2026-12-11"
 ---
 
 ## Context
 
-Katamaran is at its start. Choices about its API, its reconciliation model,
+Kogg is at its start. Choices about its API, its reconciliation model,
 its relation to KubeVela and its distribution all lie ahead, and several
 depend on [open questions](../project/open-questions.md).
 

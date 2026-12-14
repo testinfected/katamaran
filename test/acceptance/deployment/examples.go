@@ -9,7 +9,7 @@ import (
 	apps "k8s.io/api/apps/v1"
 	core "k8s.io/api/core/v1"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // deployments are the columns of a table of Deployments.

@@ -4,12 +4,12 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.23.0
-  name: applications.katamaran.io
+  name: applications.kogg.io
 spec:
-  group: katamaran.io
+  group: kogg.io
   names:
     categories:
-    - katamaran
+    - kogg
     kind: Application
     listKind: ApplicationList
     plural: applications
@@ -21,7 +21,7 @@ spec:
       openAPIV3Schema:
         description: |-
           Application describes an application as components that run on
-          Kubernetes. Katamaran creates the resources of each component.
+          Kubernetes. Kogg creates the resources of each component.
         properties:
           apiVersion:
             description: |-

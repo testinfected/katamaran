@@ -19,7 +19,7 @@ Feature: Expose ports
   Scenario: Several named ports are exposed by one Service
     When the application developer applies the Application:
       """yaml
-      apiVersion: katamaran.io/v1alpha1
+      apiVersion: kogg.io/v1alpha1
       kind: Application
       metadata:
         name: shop

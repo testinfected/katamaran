@@ -2,7 +2,7 @@
 # cluster module
 
 # The cluster the recipes work on, unless given with --cluster
-kind_cluster := env("KIND_CLUSTER_NAME", "katamaran")
+kind_cluster := env("KIND_CLUSTER_NAME", "kogg")
 
 # The Kind node images of the supported Kubernetes versions, the three latest
 # minor releases (ADR-0006): the newest follows k8s.io/api in go.mod, and each

@@ -2,12 +2,12 @@ Feature: Report conflicts with foreign resources
   A component whose Deployment or Service would take the name of a resource
   that its Application doesn't control is not ready, and says which resource
   is in the way. The Application is stalled: it can't become ready until
-  someone acts. Once that resource is gone, Katamaran deploys the
+  someone acts. Once that resource is gone, Kogg deploys the
   component.
 
   @wip
   Scenario: A foreign Deployment keeps its component not ready
-    Given the Deployment "web" created without Katamaran, running "nginx:1.26"
+    Given the Deployment "web" created without Kogg, running "nginx:1.26"
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      |
       | web  | stateless | nginx:1.27 |
@@ -19,7 +19,7 @@ Feature: Report conflicts with foreign resources
 
   @wip
   Scenario: The component is deployed once the foreign Deployment is gone
-    Given the Deployment "web" created without Katamaran, running "nginx:1.26"
+    Given the Deployment "web" created without Kogg, running "nginx:1.26"
     And the application developer applies the Application "shop" with the components:
       | name | type      | image      |
       | web  | stateless | nginx:1.27 |

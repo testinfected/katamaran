@@ -5,7 +5,7 @@ import (
 	"runtime/debug"
 )
 
-// version identifies a build of Katamaran, from the information the Go
+// version identifies a build of Kogg, from the information the Go
 // toolchain records in the binary.
 type version struct {
 	// Version is the module version: a tag, or a pseudo-version between tags.

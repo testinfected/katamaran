@@ -1,18 +1,18 @@
 ---
 type: Decision
 title: "ADR-0005: Build on controller-runtime"
-description: "Katamaran is a Go operator built on controller-runtime used directly, with controller-gen and envtest as tools, a layout of our own and plain YAML deployment manifests, without the Kubebuilder scaffold."
+description: "Kogg is a Go operator built on controller-runtime used directly, with controller-gen and envtest as tools, a layout of our own and plain YAML deployment manifests, without the Kubebuilder scaffold."
 tags: [adr, implementation, go, kubernetes]
-generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: stable
-decided: 2026-12-14
+decided: "2026-12-14"
 ---
 
 ## Context
 
-Katamaran is an OAM runtime for Kubernetes, written from scratch
+Kogg is an OAM runtime for Kubernetes, written from scratch
 ([ADR-0003](0003-clean-slate-oam-runtime.md)) as a Go operator. Go fits:
-CUE, which Katamaran considers for definitions
+CUE, which Kogg considers for definitions
 ([scope](../project/overview.md)), has its evaluator as a Go library, and so
 do the Kubernetes client libraries.
 
@@ -33,9 +33,9 @@ The options for building a Go operator:
 - **controller-runtime used directly**, with `controller-gen` and `envtest`
   as tools, without the Kubebuilder scaffold.
 
-Katamaran's work is a pipeline more than a single controller: resolve the
+Kogg's work is a pipeline more than a single controller: resolve the
 versions of definitions, render CUE, apply and track resources, check
-health. Versions of definitions are data Katamaran resolves, not CRD
+health. Versions of definitions are data Kogg resolves, not CRD
 versions. Multi-cluster delivery may come later, and
 `sigs.k8s.io/multicluster-runtime` extends `controller-runtime` to many
 clusters.
@@ -44,7 +44,7 @@ An earlier Kubebuilder scaffold of the project was removed to start clean.
 
 ## Decision
 
-We will build Katamaran on `controller-runtime`, used directly, without the
+We will build Kogg on `controller-runtime`, used directly, without the
 Kubebuilder scaffold:
 
 - `controller-runtime` provides the manager, controllers, caches, clients
@@ -61,11 +61,11 @@ Kubebuilder scaffold:
 
   | Path | Holds |
   | --- | --- |
-  | `cmd/katamaran/` | The manager's `main` |
+  | `cmd/kogg/` | The manager's `main` |
   | `api/v1alpha1/` | API types, markers, generated DeepCopy |
   | `internal/application/` | The `application` controller |
   | `internal/component/<type>/` | The rendering of each built-in component type |
-  | `internal/scheme/` | The scheme of the types Katamaran reads and writes |
+  | `internal/scheme/` | The scheme of the types Kogg reads and writes |
   | `internal/testenv/` | The start of the envtest API server, with the CRDs, for the tests |
   | `config/crd/` | The generated CRDs |
   | `config/rbac/` | The generated ClusterRole, and hand-written ServiceAccount and bindings |
@@ -100,9 +100,9 @@ schema next to the field it validates.
 - The code can be organised as a pipeline (definitions, rendering, apply,
   health) shared by several controllers.
 - Multi-cluster delivery can later build on `multicluster-runtime`.
-- If a `katamaran` CLI needs typed clients, code-generator can be added
+- If a `kogg` CLI needs typed clients, code-generator can be added
   alongside; it doesn't need a different runtime.
-- The `kubebuilder` tool is not needed to build Katamaran, and is not
+- The `kubebuilder` tool is not needed to build Kogg, and is not
   installed.
 - Plain YAML is simple to read, review and apply with `kubectl`, and is what
   `controller-gen` produces. Variations between environments, such as the

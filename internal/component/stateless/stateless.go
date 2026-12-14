@@ -9,12 +9,12 @@ import (
 	core "k8s.io/client-go/applyconfigurations/core/v1"
 	meta "k8s.io/client-go/applyconfigurations/meta/v1"
 
-	"github.com/testinfected/katamaran/api/v1alpha1"
+	"github.com/testinfected/kogg/api/v1alpha1"
 )
 
 // Deployment renders the Deployment of component c of the Application named
 // application in namespace, as the apply configuration of the fields
-// Katamaran manages.
+// Kogg manages.
 func Deployment(application, namespace string, c v1alpha1.Component) *apps.DeploymentApplyConfiguration {
 	labels := labels(application, c.Name)
 	spec := apps.DeploymentSpec().

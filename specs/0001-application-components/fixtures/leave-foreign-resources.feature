@@ -1,11 +1,11 @@
 Feature: Leave foreign resources alone
-  Katamaran only changes the resources it created for an Application. A
+  Kogg only changes the resources it created for an Application. A
   resource with the name a component would use, but created by someone
   else, is left unchanged. Reporting the conflict is part of spec
   0002-application-status.
 
   Scenario: A Deployment created by someone else is left unchanged
-    Given the Deployment "web" created without Katamaran, running "nginx:1.26"
+    Given the Deployment "web" created without Kogg, running "nginx:1.26"
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      |
       | web  | stateless | nginx:1.27 |

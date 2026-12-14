@@ -1,16 +1,16 @@
 ---
 type: Decision
 title: "ADR-0006: Test levels and acceptance harness"
-description: "Katamaran is tested at three levels: unit tests, integration tests with envtest, and acceptance tests on a Kind cluster written as Gherkin fixtures and run with Godog, with our own step definitions and cluster setup in just recipes."
+description: "Kogg is tested at three levels: unit tests, integration tests with envtest, and acceptance tests on a Kind cluster written as Gherkin fixtures and run with Godog, with our own step definitions and cluster setup in just recipes."
 tags: [adr, testing, sdd, kubernetes]
-generated: { by: agent/claude, at: "2026-12-14T04:13:33Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: stable
-decided: 2026-12-14
+decided: "2026-12-14"
 ---
 
 ## Context
 
-Katamaran is a Go operator built on `controller-runtime`
+Kogg is a Go operator built on `controller-runtime`
 ([ADR-0005](0005-controller-runtime.md)). Work is specified feature by
 feature, and each acceptance criterion of a spec points to a fixture: an
 example in Given/When/Then form that is meant to become the acceptance test
@@ -80,7 +80,7 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   are shared across specs, and the suite reads the fixtures from
   `specs/*/fixtures/`.
 - Godog runs in strict mode: an undefined or pending step fails the run.
-- A step that checks resources Katamaran must leave alone also checks they
+- A step that checks resources Kogg must leave alone also checks they
   stay so for two seconds, until Applications report the generation they
   reconciled and steps can wait for it.
 - A step that applies an Application records a rejection by the API server
@@ -89,7 +89,7 @@ Acceptance tests are the spec fixtures, written in **Gherkin** and run with
   rejection no step checked fails.
 - Scenarios not built yet are tagged `@wip` and skipped. The step of
   `tasks.md` that makes a scenario pass removes its tag.
-- Katamaran supports the three latest minor releases of Kubernetes, the
+- Kogg supports the three latest minor releases of Kubernetes, the
   window in which Kubernetes itself ships fixes. The newest is the minor
   version of the `k8s.io/api` module in `go.mod`, which envtest also uses.
 - The acceptance tests run on the oldest and the newest supported version,

@@ -5,7 +5,7 @@ Feature: Deploy components
   Scenario: A component becomes a Deployment
     When the application developer applies the Application:
       """yaml
-      apiVersion: katamaran.io/v1alpha1
+      apiVersion: kogg.io/v1alpha1
       kind: Application
       metadata:
         name: shop
@@ -42,7 +42,7 @@ Feature: Deploy components
   Scenario: Environment variables are set on the container
     When the application developer applies the Application:
       """yaml
-      apiVersion: katamaran.io/v1alpha1
+      apiVersion: kogg.io/v1alpha1
       kind: Application
       metadata:
         name: shop
@@ -73,11 +73,11 @@ Feature: Deploy components
       | Service    | web  | Application/shop |
     And the Deployment "web", its pods and the Service "web" have the labels:
       | label                        | value     |
-      | katamaran.io/application     | shop      |
-      | katamaran.io/component       | web       |
-      | app.kubernetes.io/managed-by | katamaran |
+      | kogg.io/application     | shop      |
+      | kogg.io/component       | web       |
+      | app.kubernetes.io/managed-by | kogg |
       | app.kubernetes.io/part-of    | shop      |
     And the Deployment "web" and the Service "web" select the pods with only the labels:
       | label                    | value |
-      | katamaran.io/application | shop  |
-      | katamaran.io/component   | web   |
+      | kogg.io/application | shop  |
+      | kogg.io/component   | web   |

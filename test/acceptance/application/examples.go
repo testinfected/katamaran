@@ -8,7 +8,7 @@ import (
 
 	"github.com/cucumber/godog"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // examples are the components a table describes, one per row: the name and

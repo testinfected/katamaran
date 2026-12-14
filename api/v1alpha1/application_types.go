@@ -5,10 +5,10 @@ import (
 )
 
 // Application describes an application as components that run on
-// Kubernetes. Katamaran creates the resources of each component.
+// Kubernetes. Kogg creates the resources of each component.
 //
 // +kubebuilder:object:root=true
-// +kubebuilder:resource:categories=katamaran
+// +kubebuilder:resource:categories=kogg
 // +kubebuilder:validation:XValidation:rule="size(self.metadata.name) <= 63",message="the name of an Application must be at most 63 characters, as it becomes a label value"
 type Application struct {
 	meta.TypeMeta   `json:",inline"`

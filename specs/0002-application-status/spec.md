@@ -12,7 +12,7 @@ milestone [M1 — First application](../milestones/m1-first-application.md):
 the Application reports whether it and each of its components are ready,
 in a form people and tools both read.
 
-Once Katamaran has reconciled it, the status of the Application of spec
+Once Kogg has reconciled it, the status of the Application of spec
 `0001` looks like this:
 
 ```yaml
@@ -93,7 +93,7 @@ shop   False   2m
   changed. `Ready` is the condition that sums up the Application, true when
   all is well, as tools such as `kubectl wait` expect.
 - `Reconciling` is true while the Application moves towards its latest
-  generation: until Katamaran has applied it, and every replica of each
+  generation: until Kogg has applied it, and every replica of each
   component runs it, available or not. It is absent otherwise. Tools built
   on `kstatus` read it as work in progress.
 - `Stalled` is true while the Application can't become ready until someone
@@ -124,7 +124,7 @@ shop   False   2m
   conditions and on `ready`, not on details: a fact a tool needs becomes a
   field or a condition of its own. Once definitions exist, a definition
   says what its components report.
-- Only Katamaran writes the status.
+- Only Kogg writes the status.
 
 ## Acceptance criteria
 
@@ -136,9 +136,9 @@ shop   False   2m
 | `kubectl get applications` shows whether each Application is ready. | `fixtures/report-readiness.feature` |
 | A component whose resource is foreign is not ready, with the reason `ResourceConflict` and a message naming the resource, and so is the Application. | `fixtures/report-conflicts.feature` |
 | An Application with a foreign resource is stalled, with the reason `ResourceConflict`; one whose component is only not ready yet is not. | `fixtures/report-conflicts.feature`, `fixtures/report-readiness.feature` |
-| Once the foreign resource is gone, Katamaran deploys the component and the Application becomes ready and is no longer stalled, without being applied again. | `fixtures/report-conflicts.feature` |
+| Once the foreign resource is gone, Kogg deploys the component and the Application becomes ready and is no longer stalled, without being applied again. | `fixtures/report-conflicts.feature` |
 | Each component reports its replicas as ready over desired, and a component with ports reports the address of its Service. | `fixtures/report-details.feature` |
-| After a change, the status describes the new generation of the Application once Katamaran has acted on it. | `fixtures/report-latest-change.feature` |
+| After a change, the status describes the new generation of the Application once Kogg has acted on it. | `fixtures/report-latest-change.feature` |
 | Once a change has rolled out, the Application is no longer reconciling; that holds for a component whose pods are not available too. | `fixtures/report-latest-change.feature`, `fixtures/report-readiness.feature` |
 
 ## Out of scope

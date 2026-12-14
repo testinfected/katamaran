@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: katamaran-system
+  name: kogg-system
   labels:
-    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/name: kogg
     pod-security.kubernetes.io/enforce: restricted

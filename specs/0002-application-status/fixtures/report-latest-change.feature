@@ -4,7 +4,7 @@ Feature: Report the latest change
   account. The Application is reconciling until the change has rolled out.
 
   @wip
-  Scenario: The status describes the latest change once Katamaran acted on it
+  Scenario: The status describes the latest change once Kogg acted on it
     Given the application developer applied the Application "shop" with the components:
       | name | type      | image      |
       | web  | stateless | nginx:1.27 |

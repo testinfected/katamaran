@@ -1,8 +1,8 @@
-// Package v1alpha1 is the v1alpha1 version of Katamaran's API, in the
-// katamaran.io group (ADR-0004).
+// Package v1alpha1 is the v1alpha1 version of Kogg's API, in the
+// kogg.io group (ADR-0004).
 //
 // +kubebuilder:object:generate=true
-// +groupName=katamaran.io
+// +groupName=kogg.io
 package v1alpha1
 
 import (
@@ -11,10 +11,10 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 )
 
-// Group is the API group of Katamaran's resources, and the prefix of its
+// Group is the API group of Kogg's resources, and the prefix of its
 // labels. The +groupName marker above repeats it, as controller-gen only
 // reads a literal.
-const Group = "katamaran.io"
+const Group = "kogg.io"
 
 var (
 	// GroupVersion is the group and version of this API.

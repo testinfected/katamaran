@@ -6,8 +6,8 @@ import (
 	. "github.com/onsi/gomega"
 	"k8s.io/utils/ptr"
 
-	"github.com/testinfected/katamaran/api/v1alpha1"
-	"github.com/testinfected/katamaran/internal/component/stateless"
+	"github.com/testinfected/kogg/api/v1alpha1"
+	"github.com/testinfected/kogg/internal/component/stateless"
 )
 
 func web(replicas *int32) v1alpha1.Component {
@@ -56,23 +56,23 @@ func TestDeploymentAndItsPodsAreLabelled(t *testing.T) {
 	d := stateless.Deployment("shop", "demo", web(nil))
 
 	labels := map[string]string{
-		"katamaran.io/application":     "shop",
-		"katamaran.io/component":       "web",
-		"app.kubernetes.io/managed-by": "katamaran",
+		"kogg.io/application":          "shop",
+		"kogg.io/component":            "web",
+		"app.kubernetes.io/managed-by": "kogg",
 		"app.kubernetes.io/part-of":    "shop",
 	}
 	g.Expect(d.Labels).To(Equal(labels))
 	g.Expect(d.Spec.Template.Labels).To(Equal(labels))
 }
 
-func TestDeploymentSelectsPodsWithKatamaranLabelsOnly(t *testing.T) {
+func TestDeploymentSelectsPodsWithKoggLabelsOnly(t *testing.T) {
 	g := NewWithT(t)
 
 	d := stateless.Deployment("shop", "demo", web(nil))
 
 	g.Expect(d.Spec.Selector.MatchLabels).To(Equal(map[string]string{
-		"katamaran.io/application": "shop",
-		"katamaran.io/component":   "web",
+		"kogg.io/application": "shop",
+		"kogg.io/component":   "web",
 	}))
 }
 
@@ -159,19 +159,19 @@ func TestServiceExposesEachPortOnTheSameNumber(t *testing.T) {
 	))
 }
 
-func TestServiceIsLabelledAndSelectsPodsWithKatamaranLabelsOnly(t *testing.T) {
+func TestServiceIsLabelledAndSelectsPodsWithKoggLabelsOnly(t *testing.T) {
 	g := NewWithT(t)
 
 	s := stateless.Service("shop", "demo", api(v1alpha1.Port{Port: 8080}))
 
 	g.Expect(s.Labels).To(Equal(map[string]string{
-		"katamaran.io/application":     "shop",
-		"katamaran.io/component":       "api",
-		"app.kubernetes.io/managed-by": "katamaran",
+		"kogg.io/application":          "shop",
+		"kogg.io/component":            "api",
+		"app.kubernetes.io/managed-by": "kogg",
 		"app.kubernetes.io/part-of":    "shop",
 	}))
 	g.Expect(s.Spec.Selector).To(Equal(map[string]string{
-		"katamaran.io/application": "shop",
-		"katamaran.io/component":   "api",
+		"kogg.io/application": "shop",
+		"kogg.io/component":   "api",
 	}))
 }

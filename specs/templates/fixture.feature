@@ -16,7 +16,7 @@ Feature: The story or rule this file illustrates
   Scenario: An example where a whole manifest reads better
     Given the Application:
       """yaml
-      apiVersion: katamaran.io/v1alpha1
+      apiVersion: kogg.io/v1alpha1
       kind: Application
       metadata:
         name: name

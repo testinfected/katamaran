@@ -3,13 +3,13 @@ type: Decision
 title: "ADR-0011: CI with just and mise"
 description: "The CI pipeline is a set of just recipes with tools pinned by mise, run the same way locally and on GitHub Actions, whose workflows only install mise and call a recipe."
 tags: [adr, ci, build]
-generated: { by: agent/claude, at: "2026-12-14T04:22:12Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
 ## Context
 
-Katamaran needs continuous integration: lint, unit and integration tests,
+Kogg needs continuous integration: lint, unit and integration tests,
 acceptance tests on Kind, and releases from CI
 ([ADR-0010](0010-release-with-goreleaser.md)). The pipeline must run the
 same way on a laptop, so a failure in CI can be reproduced and fixed
@@ -44,8 +44,8 @@ by **mise**, and run it on **GitHub Actions** as a thin wrapper:
 
 - `just ci` runs everything a change must pass: lint, unit and integration
   tests, and the acceptance tests on Kind clusters it creates and deletes,
-  apart from the cluster a developer works with: `katamaran-ci-oldest` and
-  `katamaran-ci-newest`, for the oldest and the newest supported Kubernetes
+  apart from the cluster a developer works with: `kogg-ci-oldest` and
+  `kogg-ci-newest`, for the oldest and the newest supported Kubernetes
   ([ADR-0006](0006-test-levels-and-acceptance-harness.md)). The two run at
   the same time, with just's `[parallel]`, each line of output labelled
   with its version. Each stage

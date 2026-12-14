@@ -1,11 +1,11 @@
 package v1alpha1
 
-// Manager is the name Katamaran manages resources under: their field manager,
+// Manager is the name Kogg manages resources under: their field manager,
 // and the value of their app.kubernetes.io/managed-by label.
-const Manager = "katamaran"
+const Manager = "kogg"
 
-// The labels of the resources Katamaran creates for a component. Selectors
-// only use the application and component labels, which are Katamaran's own:
+// The labels of the resources Kogg creates for a component. Selectors
+// only use the application and component labels, which are Kogg's own:
 // a Deployment's selector can't change once it exists.
 const (
 	// ApplicationLabel holds the name of the Application of a resource.

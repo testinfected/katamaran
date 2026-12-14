@@ -1,4 +1,4 @@
-module github.com/testinfected/katamaran
+module github.com/testinfected/kogg
 
 go 1.27
 

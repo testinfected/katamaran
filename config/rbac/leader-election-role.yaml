@@ -2,10 +2,10 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: katamaran-leader-election
-  namespace: katamaran-system
+  name: kogg-leader-election
+  namespace: kogg-system
   labels:
-    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/name: kogg
     app.kubernetes.io/component: manager
 rules:
   - apiGroups:
@@ -32,16 +32,16 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: katamaran-leader-election
-  namespace: katamaran-system
+  name: kogg-leader-election
+  namespace: kogg-system
   labels:
-    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/name: kogg
     app.kubernetes.io/component: manager
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: katamaran-leader-election
+  name: kogg-leader-election
 subjects:
   - kind: ServiceAccount
-    name: katamaran-manager
-    namespace: katamaran-system
+    name: kogg-manager
+    namespace: kogg-system

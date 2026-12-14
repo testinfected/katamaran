@@ -22,11 +22,11 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/yaml"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // Resource is the resource of Applications, read and written as plain YAML.
-var Resource = schema.GroupVersionResource{Group: "katamaran.io", Version: "v1alpha1", Resource: "applications"}
+var Resource = schema.GroupVersionResource{Group: "kogg.io", Version: "v1alpha1", Resource: "applications"}
 
 // applicationDeveloper is the field manager of what the application
 // developer applies.
@@ -126,7 +126,7 @@ func (s Steps) applyComponents(ctx context.Context, name string, table *godog.Ta
 }
 
 // appliedComponents applies an Application with the components of a table,
-// and waits until Katamaran has reconciled it: each component has its
+// and waits until Kogg has reconciled it: each component has its
 // Deployment, controlled by the Application. A scenario then starts from an
 // Application in place.
 func (s Steps) appliedComponents(ctx context.Context, name string, table *godog.Table) error {

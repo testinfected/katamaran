@@ -15,16 +15,16 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"sigs.k8s.io/yaml"
 
-	"github.com/testinfected/katamaran/test/acceptance/application"
-	"github.com/testinfected/katamaran/test/acceptance/deployment"
-	"github.com/testinfected/katamaran/test/acceptance/harness"
-	"github.com/testinfected/katamaran/test/acceptance/pod"
-	"github.com/testinfected/katamaran/test/acceptance/resource"
-	"github.com/testinfected/katamaran/test/acceptance/service"
+	"github.com/testinfected/kogg/test/acceptance/application"
+	"github.com/testinfected/kogg/test/acceptance/deployment"
+	"github.com/testinfected/kogg/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/pod"
+	"github.com/testinfected/kogg/test/acceptance/resource"
+	"github.com/testinfected/kogg/test/acceptance/service"
 )
 
-// managerNamespace is where Katamaran's manager runs.
-const managerNamespace = "katamaran-system"
+// managerNamespace is where Kogg's manager runs.
+const managerNamespace = "kogg-system"
 
 // scenario runs one scenario: it creates its namespace, registers the steps
 // of each domain concept, and cleans up after it.

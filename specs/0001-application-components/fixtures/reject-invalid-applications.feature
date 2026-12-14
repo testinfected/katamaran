@@ -5,7 +5,7 @@ Feature: Reject invalid Applications
   Scenario Outline: An invalid component is rejected
     When the application developer applies the Application:
       """yaml
-      apiVersion: katamaran.io/v1alpha1
+      apiVersion: kogg.io/v1alpha1
       kind: Application
       metadata:
         name: shop

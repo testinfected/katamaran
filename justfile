@@ -20,7 +20,7 @@ install_manifests := "-f config/namespace.yaml -f config/crd -f config/rbac -f c
 
 # The cluster `just ci` creates and deletes, apart from the one you work with
 # The CI clusters are named after this, and the version they test
-ci_cluster := "katamaran-ci"
+ci_cluster := "kogg-ci"
 
 import "just/kind.just"
 
@@ -42,13 +42,13 @@ lint:
 
 # Build the manager binary into bin/
 build: bin-dir
-    go build -o {{ bin_dir }}/katamaran ./cmd/katamaran
+    go build -o {{ bin_dir }}/kogg ./cmd/kogg
 
 # Generate the DeepCopy methods, the CRDs and the RBAC role from the code
 generate: (install controller_gen controller_gen_version)
     {{ bin_dir }}/controller-gen object paths=./api/...
     {{ bin_dir }}/controller-gen crd paths=./api/... output:crd:artifacts:config=config/crd
-    {{ bin_dir }}/controller-gen rbac:roleName=katamaran-manager paths=./internal/... output:rbac:artifacts:config=config/rbac
+    {{ bin_dir }}/controller-gen rbac:roleName=kogg-manager paths=./internal/... output:rbac:artifacts:config=config/rbac
 
 # Run the unit and envtest tests, one sentence per test
 test *args: envtest
@@ -57,7 +57,7 @@ test *args: envtest
 # Run the manager locally against the Kind cluster, with text logs: flags for the manager go after --
 [arg("cluster", long="cluster")]
 run cluster=kind_cluster *args:
-    KUBECONFIG={{ kubeconfig(cluster) }} go run ./cmd/katamaran --log-format=text {{ args }}
+    KUBECONFIG={{ kubeconfig(cluster) }} go run ./cmd/kogg --log-format=text {{ args }}
 
 # Install a tool binary
 install tool version: bin-dir
@@ -96,7 +96,7 @@ deploy cluster=kind_cluster:
         kind load image-archive --name {{ cluster }} "${archive}"
     done
     echo "${manifests}" | kubectl apply -f -
-    kubectl -n katamaran-system rollout status deployment/katamaran-manager --timeout=120s
+    kubectl -n kogg-system rollout status deployment/kogg-manager --timeout=120s
 
 # Run the acceptance tests: the fixtures of the specs, with Godog, on the Kind cluster: flags for go test go after --
 [arg("cluster", long="cluster")]

@@ -14,7 +14,7 @@ func TestJSONFormatWritesOneObjectPerLine(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 
-	logger.Info("Started Katamaran", "version", "v0.1.0")
+	logger.Info("Started Kogg", "version", "v0.1.0")
 	logger.WithValues("controller", "application").Info("Reconciled Application", "name", "shop")
 
 	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
@@ -47,9 +47,9 @@ func TestTextFormatWritesReadableLines(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 
-	logger.Info("Started Katamaran", "version", "v0.1.0")
+	logger.Info("Started Kogg", "version", "v0.1.0")
 
-	if got := out.String(); !strings.Contains(got, "INFO") || !strings.Contains(got, "Started Katamaran") || !strings.Contains(got, "version=v0.1.0") {
+	if got := out.String(); !strings.Contains(got, "INFO") || !strings.Contains(got, "Started Kogg") || !strings.Contains(got, "version=v0.1.0") {
 		t.Errorf("got %q, want a text line with the level, message and values", got)
 	}
 }
@@ -61,7 +61,7 @@ func TestAutoFormatWritesJSONOutsideATerminal(t *testing.T) {
 		t.Fatalf("New() error = %v", err)
 	}
 
-	logger.Info("Started Katamaran")
+	logger.Info("Started Kogg")
 
 	if !json.Valid(bytes.TrimSpace(out.Bytes())) {
 		t.Errorf("got %q, want JSON", out.String())

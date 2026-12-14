@@ -1,4 +1,4 @@
-// Command katamaran runs the Katamaran manager, an Open Application Model
+// Command kogg runs the Kogg manager, an Open Application Model
 // runtime for Kubernetes.
 package main
 
@@ -18,10 +18,10 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/healthz"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
-	"github.com/testinfected/katamaran/api/v1alpha1"
-	"github.com/testinfected/katamaran/internal/application"
-	"github.com/testinfected/katamaran/internal/logging"
-	"github.com/testinfected/katamaran/internal/scheme"
+	"github.com/testinfected/kogg/api/v1alpha1"
+	"github.com/testinfected/kogg/internal/application"
+	"github.com/testinfected/kogg/internal/logging"
+	"github.com/testinfected/kogg/internal/scheme"
 )
 
 func main() {
@@ -53,7 +53,7 @@ type options struct {
 
 func parse(args []string, out io.Writer) (options, error) {
 	o := options{logFormat: logging.FormatAuto, logLevel: logging.LevelInfo}
-	flags := flag.NewFlagSet("katamaran", flag.ContinueOnError)
+	flags := flag.NewFlagSet("kogg", flag.ContinueOnError)
 	flags.SetOutput(out)
 	flags.BoolVar(&o.version, "version", false, "print the version and exit")
 	flags.Var(&o.logFormat, "log-format", "log `format`: auto (text on a terminal, JSON otherwise), json or text")
@@ -120,10 +120,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer, config fu
 		return err
 	}
 
-	logger.Info("Started Katamaran", "version", v.Version, "commit", v.Commit, "modified", v.Modified)
+	logger.Info("Started Kogg", "version", v.Version, "commit", v.Commit, "modified", v.Modified)
 	if err := mgr.Start(ctx); err != nil {
 		return fmt.Errorf("failed to run the manager: %w", err)
 	}
-	logger.Info("Stopped Katamaran")
+	logger.Info("Stopped Kogg")
 	return nil
 }

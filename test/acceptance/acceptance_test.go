@@ -11,7 +11,7 @@ import (
 
 	"github.com/cucumber/godog"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 func TestFixtures(t *testing.T) {
@@ -29,7 +29,7 @@ func TestFixtures(t *testing.T) {
 	}
 
 	suite := godog.TestSuite{
-		Name: "katamaran",
+		Name: "kogg",
 		ScenarioInitializer: func(sc *godog.ScenarioContext) {
 			newScenario(c).register(sc)
 		},

@@ -1,13 +1,13 @@
 ---
 type: Fact
 title: Open questions
-description: "Questions about Katamaran's purpose, scope, API, implementation and delivery that are not settled yet."
+description: "Questions about Kogg's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-13T23:10:05Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
-Questions about Katamaran that are not settled yet. When one is answered,
+Questions about Kogg that are not settled yet. When one is answered,
 the concept it concerns is updated, an ADR is recorded if it settles a design
 choice, and the question is removed
 ([maintaining the bundle](../conventions/knowledge-bundle.md)).
@@ -63,12 +63,12 @@ choice, and the question is removed
 
 ## API
 
-The API group is `katamaran.io`
+The API group is `kogg.io`
 ([ADR-0004](../decisions/0004-api-group.md)).
 
 1. **Versions:** the API starts at `v1alpha1`. Is a conversion path to
    later versions planned, and from which version on?
-2. **Groups:** do all resources stay in `katamaran.io`, or are some split
+2. **Groups:** do all resources stay in `kogg.io`, or are some split
    into more specific groups later?
 
 ## Implementation
@@ -86,7 +86,7 @@ is built with `ko` ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
 The manager parses its few flags with the standard library's `flag`
 package.
 
-1. **Parsing:** when parsing gets more complex, as in a `katamaran` CLI,
+1. **Parsing:** when parsing gets more complex, as in a `kogg` CLI,
    [Kong](https://github.com/alecthomas/kong) is the library to consider.
 2. **Terminal output:** a CLI would use the charm.sh libraries, like the
    manager's logs, which are to use Charm's `log` (step 1.3 of spec
@@ -96,7 +96,7 @@ package.
 
 1. **Deleted namespaces:** when a namespace is deleted, the garbage
    collector can remove the resources of an Application before the
-   Application itself, and Katamaran then tries to recreate them in the
+   Application itself, and Kogg then tries to recreate them in the
    terminating namespace, logging errors until the Application is gone.
    Should it skip Applications being deleted, or namespaces terminating?
 

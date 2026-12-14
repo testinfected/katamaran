@@ -42,10 +42,10 @@ func TestRunServesHealthAndReadinessUntilStopped(t *testing.T) {
 
 	logs := stop()
 	messages := logMessages(t, logs)
-	if messages["Started Katamaran"] == nil || messages["Stopped Katamaran"] == nil {
+	if messages["Started Kogg"] == nil || messages["Stopped Kogg"] == nil {
 		t.Errorf("logs %q, want a start and a stop line", logs)
 	}
-	if got := messages["Started Katamaran"]["version"]; got != currentVersion().Version {
+	if got := messages["Started Kogg"]["version"]; got != currentVersion().Version {
 		t.Errorf("start line version = %v, want %q", got, currentVersion().Version)
 	}
 }
@@ -56,7 +56,7 @@ func TestRunRejectsInvalidSettings(t *testing.T) {
 		if err := run(t.Context(), args, &bytes.Buffer{}, &stderr, noCluster); !errors.Is(err, errUsage) {
 			t.Errorf("run(%q) error = %v, want %v", args, err, errUsage)
 		}
-		if !strings.Contains(stderr.String(), "Usage of katamaran") {
+		if !strings.Contains(stderr.String(), "Usage of kogg") {
 			t.Errorf("run(%q) printed %q, want the usage", args, stderr.String())
 		}
 	}

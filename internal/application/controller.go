@@ -17,8 +17,8 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/testinfected/katamaran/api/v1alpha1"
-	"github.com/testinfected/katamaran/internal/component/stateless"
+	"github.com/testinfected/kogg/api/v1alpha1"
+	"github.com/testinfected/kogg/internal/component/stateless"
 )
 
 // Reconciler reconciles Applications.
@@ -37,7 +37,7 @@ func NewReconciler(mgr ctrl.Manager) *Reconciler {
 	}
 }
 
-// +kubebuilder:rbac:groups=katamaran.io,resources=applications,verbs=get;list;watch
+// +kubebuilder:rbac:groups=kogg.io,resources=applications,verbs=get;list;watch
 // +kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;list;watch;create;patch
 // +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch;create;patch
 // +kubebuilder:rbac:groups=events.k8s.io,resources=events,verbs=create;patch
@@ -71,7 +71,7 @@ func (r *Reconciler) reconcileComponent(ctx context.Context, app *v1alpha1.Appli
 }
 
 // apply applies a resource of a component with server-side apply, as
-// Katamaran, taking over the fields others changed. A resource of that name
+// Kogg, taking over the fields others changed. A resource of that name
 // the Application doesn't control is left alone.
 func (r *Reconciler) apply(ctx context.Context, app *v1alpha1.Application, existing client.Object, resource runtime.ApplyConfiguration) error {
 	kind := kindOf(existing)

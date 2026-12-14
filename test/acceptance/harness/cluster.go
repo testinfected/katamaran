@@ -14,7 +14,7 @@ import (
 )
 
 // Cluster is the acceptance cluster, seen as a user sees it: Applications
-// are read and written as plain YAML, without Katamaran's Go types.
+// are read and written as plain YAML, without Kogg's Go types.
 type Cluster struct {
 	// Client reads and writes the built-in Kubernetes types.
 	Client client.Client

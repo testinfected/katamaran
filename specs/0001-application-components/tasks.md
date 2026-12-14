@@ -11,7 +11,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 - **Every scenario starts tagged `@wip`** (step 0) and keeps the tag until
   the step that covers it, so `just ci` passes after each step.
 - **Selectors and owner references are final from step 1:** a Deployment's
-  selector can't change once it exists, so the `katamaran.io` labels and the
+  selector can't change once it exists, so the `kogg.io` labels and the
   controller owner reference come with the first Deployment, even though
   their scenarios are checked later.
 
@@ -63,16 +63,16 @@ Deployment.
     - [x] Whether `iptable_nat` is needed is known, and ADR-0009 says so.
     - [x] The definition of done is refined with the decisions above,
       through okf.
-  - [x] **1.2 Skeleton manager.** A `katamaran` binary that reports its
+  - [x] **1.2 Skeleton manager.** A `kogg` binary that reports its
     version and waits for termination, deployed on the cluster.
-    - **Changes:** `cmd/katamaran` reads its version, commit and whether the
+    - **Changes:** `cmd/kogg` reads its version, commit and whether the
       tree was modified from the Go build information, prints them at
       start, prints them and exits with `--version`, and stops on `SIGTERM`;
       `config/manager/` with the Namespace, ServiceAccount and Deployment,
-      the image as `ko://github.com/testinfected/katamaran/cmd/katamaran`;
+      the image as `ko://github.com/testinfected/kogg/cmd/kogg`;
       `golangci-lint` pinned in mise and run by `just lint`; recipes
       `build`, `test` and `deploy`.
-    - [x] `just build` then `bin/katamaran --version` prints the version.
+    - [x] `just build` then `bin/kogg --version` prints the version.
     - [x] `just deploy` builds the image with `ko`, loads it into Kind
       through Podman (ADR-0009: `kind.local` looks for Docker) and applies
       `config/manager/`; the manager pod runs, and `kubectl logs` shows its
@@ -97,7 +97,7 @@ Deployment.
       scenario; `controller-gen` generates DeepCopy and the CRD into
       `config/crd/`; `internal/component/stateless` renders a Deployment with
       the final selector labels, unit-tested; `internal/application` applies it
-      with server-side apply, field manager `katamaran`, and the Application as
+      with server-side apply, field manager `kogg`, and the Application as
       controller owner, with RBAC markers into `config/rbac/` and an envtest
       test; the acceptance harness in `test/acceptance`, with Godog in strict
       mode, reading `specs/*/fixtures/`, skipping `@wip`, a namespace per
@@ -106,7 +106,7 @@ Deployment.
       `generate`, `acceptance` and `ci`, and `test` running envtest.
     - [x] The scenario passes with `just acceptance`, and a hand-applied
       Application shows its Deployment with
-      `kubectl get deploy -l katamaran.io/application=<name>`.
+      `kubectl get deploy -l kogg.io/application=<name>`.
     - [x] `just test` runs the unit and envtest tests, and they pass.
     - [x] An undefined step fails `just acceptance`.
     - [x] `just ci` runs lint, tests and acceptance on a fresh cluster, and
@@ -145,7 +145,7 @@ Deployment.
   - **API:** `ports` with `port` and `name`, a list keyed by `port`.
   - **Rendering:** container ports, and a `ClusterIP` Service named after
     the component when there are ports, with the four labels and the
-    selector on the two `katamaran.io` labels; unit tests.
+    selector on the two `kogg.io` labels; unit tests.
   - **Controller:** applies the Service with the same owner and field
     manager; watches owned Services; RBAC for Services; envtest.
   - **Acceptance:** the steps for Services, ports, labels, selectors and
@@ -193,7 +193,7 @@ Deployment.
     ([ADR-0007](../../knowledge/decisions/0007-write-resources-with-server-side-apply.md));
     RBAC for events; envtest for a foreign Deployment, a foreign Service
     and a resource of another Application.
-  - **Acceptance:** the steps that create a resource without Katamaran and
+  - **Acceptance:** the steps that create a resource without Kogg and
     check it is unchanged.
 - **Depends on:** step 3, for Services.
 - **Done when:**

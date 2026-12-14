@@ -1,6 +1,6 @@
 //go:build acceptance
 
-// Package resource holds the acceptance steps on the resources Katamaran
+// Package resource holds the acceptance steps on the resources Kogg
 // creates, of every kind: which there are, their owner, labels and
 // selectors.
 package resource
@@ -15,7 +15,7 @@ import (
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/testinfected/katamaran/test/acceptance/harness"
+	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
 // resource is a resource of the scenario's namespace, with its kind.

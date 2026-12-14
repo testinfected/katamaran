@@ -23,5 +23,5 @@ idiomatic_version_file_enable_tools = ["go"]
 # Kind runs its nodes on Podman rather than Docker (ADR-0009)
 KIND_EXPERIMENTAL_PROVIDER = "podman"
 # The acceptance cluster, and its IPv4-only Podman network (ADR-0009)
-KIND_CLUSTER_NAME = "katamaran"
-KIND_EXPERIMENTAL_PODMAN_NETWORK = "katamaran-kind"
+KIND_CLUSTER_NAME = "kogg"
+KIND_EXPERIMENTAL_PODMAN_NETWORK = "kogg-kind"

@@ -3,17 +3,17 @@ type: Decision
 title: "ADR-0010: Release with GoReleaser"
 description: "Releases are cut on a vX.Y.Z tag by GoReleaser from CI: ko resolve builds the image and the install file, and GoReleaser adds the changelog, checksums, cosign signatures and the GitHub release, and later the CLI binaries."
 tags: [adr, release, build]
-generated: { by: agent/claude, at: "2026-12-13T04:18:45Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
 ## Context
 
-A Katamaran release ships the manager image and an install file: the CRDs,
+A Kogg release ships the manager image and an install file: the CRDs,
 RBAC and the manager's Deployment, pinned to the image's digest. `ko` builds
 and pushes the image, and `ko resolve` produces the install file from the
 plain YAML manifests in `config/`
-([ADR-0009](0009-images-with-ko-and-podman.md)). A `katamaran` CLI, like
+([ADR-0009](0009-images-with-ko-and-podman.md)). A `kogg` CLI, like
 KubeVela's `vela`, may come later, with binaries for several operating
 systems and architectures.
 
@@ -48,7 +48,7 @@ version tag `vX.Y.Z`:
 - GoReleaser groups the changelog by Conventional Commit type, computes
   checksums, signs the artifacts with cosign, and publishes the GitHub
   release with `install.yaml` attached.
-- When a `katamaran` CLI exists, its binaries are built and archived by the
+- When a `kogg` CLI exists, its binaries are built and archived by the
   same GoReleaser configuration.
 - Releases run from CI, not from a laptop
   ([ADR-0011](0011-ci-with-just-and-mise.md)).

@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: katamaran-manager
-  namespace: katamaran-system
+  name: kogg-manager
+  namespace: kogg-system
   labels:
-    app.kubernetes.io/name: katamaran
+    app.kubernetes.io/name: kogg
     app.kubernetes.io/component: manager
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app.kubernetes.io/name: katamaran
+      app.kubernetes.io/name: kogg
       app.kubernetes.io/component: manager
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: katamaran
+        app.kubernetes.io/name: kogg
         app.kubernetes.io/component: manager
     spec:
-      serviceAccountName: katamaran-manager
+      serviceAccountName: kogg-manager
       terminationGracePeriodSeconds: 10
       securityContext:
         runAsNonRoot: true
@@ -27,7 +27,7 @@ spec:
       containers:
         - name: manager
           # Built and resolved to a digest by ko (ADR-0009)
-          image: ko://github.com/testinfected/katamaran/cmd/katamaran
+          image: ko://github.com/testinfected/kogg/cmd/kogg
           args:
             - --log-format=json
             - --leader-elect

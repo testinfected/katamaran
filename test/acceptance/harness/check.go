@@ -14,7 +14,7 @@ import (
 const (
 	timeout  = 30 * time.Second
 	interval = 250 * time.Millisecond
-	// settle is how long a state must hold once reached, for Katamaran to
+	// settle is how long a state must hold once reached, for Kogg to
 	// have acted on what was applied
 	settle = 2 * time.Second
 )
@@ -49,7 +49,7 @@ func Eventually(assertions func(g gomega.Gomega)) error {
 
 // Settles checks that assertions pass within the step timeout, then keep
 // passing while the cluster settles: the state reached is the one the
-// cluster stays in, not one Katamaran hasn't acted on yet. Once
+// cluster stays in, not one Kogg hasn't acted on yet. Once
 // Applications report the generation they reconciled, steps wait for it
 // instead.
 func Settles(assertions func(g gomega.Gomega)) error {

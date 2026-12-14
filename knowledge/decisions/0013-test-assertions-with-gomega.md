@@ -3,13 +3,13 @@ type: Decision
 title: "ADR-0013: Test assertions with Gomega"
 description: "Tests use Gomega without Ginkgo for assertions and waits, through NewWithT in go test and a fail handler in Godog steps, with go-cmp for struct diffs and helpers of our own on top."
 tags: [adr, testing]
-generated: { by: agent/claude, at: "2026-12-13T17:53:15Z" }
+generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
 status: draft
 ---
 
 ## Context
 
-Katamaran is tested with `go test` at three levels: unit tests, integration
+Kogg is tested with `go test` at three levels: unit tests, integration
 tests with envtest, and acceptance tests whose Gherkin fixtures are run by
 Godog ([ADR-0006](0006-test-levels-and-acceptance-harness.md)). Tests
 written with the standard library alone are verbose, and envtest tests and

@@ -1,0 +1,220 @@
+# 0002 — Application status: plan
+
+How [spec 0002](spec.md) is built, on top of the controller of
+[spec 0001](../0001-application-components/plan.md). The choices that
+outlive the feature are ADRs, linked where they apply and listed in
+[Decisions](#decisions).
+
+## API
+
+The `Application` of `kogg.io/v1alpha1` gets a status subresource, a
+`Ready` column and the types below, in `api/v1alpha1`.
+
+```go
+// +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
+// +kubebuilder:printcolumn:name="Ready",type=string,JSONPath=`.status.conditions[?(@.type=="Ready")].status`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
+type Application struct {
+    metav1.TypeMeta   `json:",inline"`
+    metav1.ObjectMeta `json:"metadata,omitempty"`
+
+    Spec   ApplicationSpec   `json:"spec"`
+    Status ApplicationStatus `json:"status,omitempty"`
+}
+
+type ApplicationStatus struct {
+    // The generation of the Application this status describes.
+    ObservedGeneration int64 `json:"observedGeneration,omitempty"`
+
+    // +listType=map
+    // +listMapKey=type
+    Conditions []metav1.Condition `json:"conditions,omitempty"`
+
+    // +listType=map
+    // +listMapKey=name
+    Components []ComponentStatus `json:"components,omitempty"`
+}
+
+type ComponentStatus struct {
+    Name    string `json:"name"`
+    Ready   bool   `json:"ready"`
+    Message string `json:"message,omitempty"`
+
+    // Facts for people to read, chosen by the component type.
+    Details map[string]string `json:"details,omitempty"`
+}
+```
+
+A custom column replaces the default ones, so `Age` is declared again.
+`kubectl get applications` then shows `NAME`, `READY` and `AGE`, as in the
+spec.
+
+### Conditions
+
+Condition types and reasons are constants in `api/v1alpha1/conditions.go`,
+so tools and tests use the same names. A condition that is false under
+the rules of the spec is removed, not set to `False`, except `Ready`,
+which is always present
+([ADR-0016](../../knowledge/decisions/0016-report-status-with-kstatus-conditions.md)).
+
+| Condition | Status | Reason | Message |
+| --- | --- | --- | --- |
+| `Ready` | `True` | `ComponentsReady` | `All components are ready` |
+| `Ready` | `False` | `ComponentsNotReady` | `Components not ready: web, mailer` |
+| `Ready` | `False` | `ResourceConflict`, when a component has a conflict | `Components not ready: web` |
+| `Reconciling` | `True` | `Progressing` | `Rolling out web: 1 of 2 replicas updated` |
+| `Reconciling` | `True` | `ApplyFailed`, when applying returned an error | The error |
+| `Stalled` | `True` | `ResourceConflict` | `Deployment "web" exists and the Application doesn't control it` |
+
+Each condition carries the generation it describes. Components are named
+in the order of the Application. `Reconciling` and `Stalled` are never
+both set: a conflict stops the rollout of its component, so a stalled
+Application isn't reconciling.
+
+### Example resources
+
+There are no example resources yet. The status is shown in the spec and
+checked by the fixtures.
+
+## Reconciliation
+
+The controller of spec 0001 keeps its flow and learns what it observes
+while applying. Readiness of `stateless` is computed in
+`internal/component/stateless`, and the conditions of the Application in
+`internal/application`. Both are pure functions, unit-tested.
+
+### Flow
+
+1. Get the Application. If it is gone, stop.
+2. For each component, as in spec 0001, check ownership, then apply its
+   Deployment and its Service. Keep what each one shows:
+   - a **conflict**: the kind and name of the foreign resource;
+   - otherwise the **Deployment returned by the apply**. Server-side apply
+     returns the stored object, with the new `metadata.generation` and the
+     status the Deployment controller last wrote, so a change that hasn't
+     rolled out yet shows as such. The cache would still show the previous
+     Deployment, and a stale `observedGeneration` there would read as rolled
+     out.
+3. Compute each component's status with `stateless.Status`, then the
+   Application's status, from the existing conditions, so that
+   `lastTransitionTime` only moves when a condition changes
+   (`meta.SetStatusCondition`).
+4. If the status differs from the stored one, write it to the status
+   subresource with a merge patch and an optimistic lock. A stale
+   Application fails the patch and is reconciled again from a fresh read.
+5. Return the error of step 2, if any, after the status is written, so it
+   is retried with backoff.
+
+Writing the status changes the Application, which reconciles it again.
+That reconciliation computes the same status and writes nothing, so the
+loop ends.
+
+### Readiness of a `stateless` component
+
+`stateless.Status(component, deployment, namespace)` returns the
+`ComponentStatus` and whether the Deployment has rolled out. With
+`desired` the replicas of the Deployment's spec:
+
+| Fact | Rule |
+| --- | --- |
+| Rolled out | `status.observedGeneration` ≥ `metadata.generation`, and `status.updatedReplicas` and `status.replicas` both equal `desired`: every pod runs the latest template, available or not |
+| Ready | Rolled out, and `status.availableReplicas` equals `desired`. Zero desired replicas is ready once rolled out |
+| Message, when not ready | `1 of 2 replicas ready` |
+| `details.replicas` | `availableReplicas/desired`, such as `1/2` |
+| `details.address` | `web.demo.svc.cluster.local`, only when the component is exposed |
+
+A replica is counted as ready when it is available: with Kogg's
+Deployments, whose `minReadySeconds` is 0, the two are the same.
+The address assumes the cluster domain `cluster.local`. Making it
+configurable waits until a cluster needs it.
+
+A conflict on the Deployment or the Service makes the component not ready,
+with the message `<Kind> "<name>" exists and the Application doesn't
+control it`, and no details. The warning event of spec 0001 stays.
+
+### Watches
+
+- `For(Application)`, `Owns(Deployment)` and `Owns(Service)`, as in spec
+  0001: the status follows its Deployments as their controller updates
+  them, without a requeue.
+- **Foreign resources:** a foreign Deployment or Service has no owner
+  reference, so `Owns` doesn't see it go away. The controller also
+  watches Deployments and Services that no Application controls, and maps
+  one to the Applications of its namespace that have a component of its
+  name. A field index on `spec.components[].name` makes that lookup a
+  cache read. The informers are the ones `Owns` already started, so this
+  costs no new watch on the API server.
+
+### RBAC
+
+One rule is added to the ClusterRole of spec 0001:
+
+| Resource | Verbs |
+| --- | --- |
+| `applications.kogg.io/status` | get, patch |
+
+## Integration points
+
+- **The Deployment controller** writes the status that readiness is
+  computed from. Envtest has no Deployment controller: the integration
+  tests write the Deployment's status themselves.
+- **`kubectl wait --for=condition=Ready`** and the `Ready` column read the
+  `Ready` condition.
+- **Tools built on `kstatus`**, such as Flux, read `Reconciling` and
+  `Stalled` together with `observedGeneration`.
+
+## Tests
+
+| Level | What | Where |
+| --- | --- | --- |
+| Unit | Readiness of `stateless` from Deployment states: ready, rolling out, pods unavailable, zero replicas, stale `observedGeneration`, details and address | `internal/component/stateless` |
+| Unit | Conditions of the Application from component statuses: all ready, not ready, conflict, rolling out, apply failed; `Reconciling` and `Stalled` never both set; `lastTransitionTime` kept when nothing changes | `internal/application` |
+| Integration (envtest) | Status written with `observedGeneration`; the status follows a Deployment status written by the test; a deleted foreign Deployment lets the component deploy; the CRD's columns | `internal/application`, `api/v1alpha1` |
+| Acceptance (Kind) | All fixtures of the spec | `test/acceptance` |
+
+**Acceptance steps**, in the `application` package unless stated:
+
+- `the Application "…" is ready` and `is not ready, with the reason "…" and
+  a message containing "…"`, which wait for the `Ready` condition of the
+  latest generation.
+- `is stalled, with the reason "…"`, `is not stalled` and `is not
+  reconciling`, which wait for the Application to settle on its latest
+  generation, then check the condition.
+- `the components of the Application "…" are:`, where the `message`
+  column is checked only when the table has it.
+- `the details of the component "…" of the Application "…" are:`, where
+  `<namespace>` stands for the namespace of the scenario.
+- `the status of the Application "…" describes its latest generation`.
+- `the application developer lists the Applications` and `they see:`,
+  which read the Table that `kubectl get` reads, through the API, without
+  running `kubectl`.
+- `the Deployment "…" is deleted`, in the `deployment` package.
+
+The steps that already exist, such as `the Deployment "…" created without
+Kogg, running "…"` and `the Deployments are:`, are reused. The image
+`nginx:1.27` is already loaded by `just test-images`. The images under
+`registry.invalid` never resolve, so their pods stay unavailable.
+
+## Decisions
+
+Relies on:
+
+- [ADR-0003](../../knowledge/decisions/0003-clean-slate-oam-runtime.md):
+  KubeVela's status shape where nothing argues against it.
+- [ADR-0006](../../knowledge/decisions/0006-test-levels-and-acceptance-harness.md):
+  test levels, Godog on Kind.
+- [ADR-0007](../../knowledge/decisions/0007-write-resources-with-server-side-apply.md):
+  server-side apply and foreign resources, which become a conflict in the
+  status.
+- [ADR-0013](../../knowledge/decisions/0013-test-assertions-with-gomega.md):
+  assertions and waits.
+- [ADR-0015](../../knowledge/decisions/0015-ownership-and-labels.md):
+  ownership from the controller owner reference.
+
+Extracted from this plan:
+
+- [ADR-0016](../../knowledge/decisions/0016-report-status-with-kstatus-conditions.md):
+  report status with the `Ready`, `Reconciling` and `Stalled` conditions
+  that `kstatus` reads, set only when true except `Ready`, and written by
+  Kogg alone, only when it changes.

@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-15
+
+* **Creation** [2026-12-15T02:10:33Z]: Documented concept `decisions/0016-report-status-with-kstatus-conditions.md` (ADR-0016: Report status with kstatus conditions). — Proposed with the plan of spec 0002 application status.
+
 ## 2026-12-14
 
 * **Update** [2026-12-14T05:51:21Z]: Updated concept `conventions/repository.md`. — The README and the logo.

@@ -14,6 +14,8 @@ actionlint = "1.7.12"
 shellcheck = "0.12.0"
 # Runs the Serena MCP server (uvx)
 uv = "0.13.14"
+# The Go language server Serena reads the code with
+"go:golang.org/x/tools/gopls" = "0.25.0"
 
 [settings]
 # Read the Go version from go.mod

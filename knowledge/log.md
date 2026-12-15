@@ -2,6 +2,8 @@
 
 ## 2026-12-15
 
+* **Update** [2026-12-15T23:54:49Z]: Updated concept `conventions/commits.md`. — Examples of commit subjects for each phase and step of a spec.
+* **Update** [2026-12-15T23:54:49Z]: Updated concept `decisions/0002-spec-driven-development-workflow.md`. — Work outside a step needs no spec but keeps specs true; tasks.md says when a step must not be released alone; open question on finding specs from the code.
 * **Update** [2026-12-15T23:42:03Z]: Updated concept `decisions/0002-spec-driven-development-workflow.md`. — At the start of each step the agent asks how to do it: the whole step, or one test at a time.
 * **Creation** [2026-12-15T23:41:55Z]: Documented concept `conventions/test-driven-steps.md` (A step of tasks.md, one test at a time). — Add the test-driven way of doing a step of tasks.md
 * **Update** [2026-12-15T04:01:53Z]: Updated concept `conventions/repository.md`. — How the acceptance suite reads its tables: expectations through a projection, inputs per concept.

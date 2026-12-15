@@ -3,7 +3,7 @@ type: Process
 title: Commits and pushing
 description: "Commit messages follow Conventional Commits, checked by Vale; each spec phase and each task step is one reviewed commit; nothing is pushed without being asked."
 tags: [conventions, git, commits, review]
-generated: { by: agent/claude, at: "2026-12-12T03:24:14Z" }
+generated: { by: agent/mcp, at: "2026-12-15T23:54:49Z" }
 status: stable
 ---
 
@@ -25,7 +25,12 @@ status: stable
 ## Size and review
 
 - **Each phase of a spec and each step of its `tasks.md` is one commit**
-  ([ADR-0002](../decisions/0002-spec-driven-development-workflow.md)).
+  ([ADR-0002](../decisions/0002-spec-driven-development-workflow.md)). The
+  subject says the intention of the phase or step, for example:
+  - `docs(specs): draft spec 0002 application status`
+  - `docs(specs): plan spec 0002 application status`
+  - `docs(specs): break spec 0002 down into tasks`
+  - `feat: report whether an Application and its components are ready`
 - A commit that changes an earlier phase, for example a step that clarifies
   the spec or the plan, includes that change and any update to the knowledge
   bundle.

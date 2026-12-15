@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0002: Spec-driven development workflow"
 description: "Work is specified per feature under specs/NNNN-slug/ with spec.md (stories), plan.md (design), Gherkin example fixtures run as acceptance tests, and tasks.md, kept up to date as the feature evolves, each phase and step one commit reviewed by a person."
 tags: [adr, process, specs, sdd, workflow]
-generated: { by: agent/mcp, at: "2026-12-15T23:42:03Z" }
+generated: { by: agent/mcp, at: "2026-12-15T23:54:49Z" }
 status: draft
 ---
 
@@ -167,6 +167,9 @@ Every step follows these rules:
 - **It updates the knowledge bundle** with what it changes or teaches us.
 - **It meets the definition of done.**
 
+When a step must not be released alone, for example because it adds a
+dependency without its fallback, `tasks.md` says so in the step's section.
+
 The first steps start with a walking skeleton. The last step closes the
 feature (see Flow below).
 
@@ -222,6 +225,19 @@ from `draft` to `stable`, and open questions are answered.
 - **The agent tells the person about it** when asking for review: what
   changed in an earlier phase, and why.
 
+### Work outside a step
+
+Not every change is a step of a spec. Bug fixes, build, CI and tooling
+changes, dependency updates, documentation and small refactors need no spec
+step. They still follow the rest of the process: one commit each, the
+[commit conventions](../conventions/commits.md), the parts of the
+[definition of done](../conventions/definition-of-done.md) they touch, a
+review by a person, and an ADR for any choice that outlives the change.
+
+**Specs stay true all the same.** A change that alters how a feature
+behaves updates its spec, plan and fixtures in the same commit, so the living
+spec still describes the feature as it behaves. Its status doesn't change.
+
 ## Consequences
 
 - Each feature has one place for its why (spec), how (plan), proof
@@ -254,3 +270,7 @@ from `draft` to `stable`, and open questions are answered.
    [definition of done](../conventions/definition-of-done.md) do we keep, and
    what do we decide for the items marked *to decide*? This must be answered
    before the first implementation step.
+4. **Specs found from the code:** should each spec have a pointer concept in
+   the bundle, with `code_refs` on the code in its area, so
+   `okf search --for-path` shows the spec before that code is changed? Not
+   while there are only a few specs; to revisit as they grow.

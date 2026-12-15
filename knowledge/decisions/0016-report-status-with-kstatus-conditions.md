@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0016: Report status with kstatus conditions"
 description: "Kogg reports the status of its resources with standard conditions rather than a phase: Ready always present, Reconciling and Stalled only while true as kstatus reads them, each with the generation it describes, written by Kogg alone and only when it changes."
 tags: [adr, api, status, conditions, kstatus]
-generated: { by: agent/mcp, at: "2026-12-15T02:10:33Z" }
+generated: { by: agent/mcp, at: "2026-12-15T02:51:52Z" }
 status: draft
 ---
 
@@ -52,6 +52,11 @@ conditions** that `kstatus` reads, and no phase.
   merge patch and an optimistic lock, and only when it differs from the
   stored one, so a status write doesn't start an endless loop of
   reconciliations.
+- **A write that conflicts is no error.** The resource was read from a
+  cache that hasn't seen a newer version yet, often Kogg's own last
+  write. That version is on its way to the cache, and its arrival
+  reconciles the resource again, so Kogg drops the write without logging
+  an error or retrying.
 - Facts for people that no tool relies on go into free-form fields of the
   resource's own status, such as a component's *details*. A fact a tool
   needs becomes a field or a condition.

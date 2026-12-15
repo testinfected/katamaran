@@ -21,7 +21,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 
 | Decision | Proposal | Needed by |
 | --- | --- | --- |
-| Reason of `Ready` when it is true | `ComponentsReady`, as in the [plan](plan.md#conditions) | step 1 |
+| Reason of `Ready` when it is true | Decided: `ComponentsReady`, as in the [plan](plan.md#conditions) | step 1 |
 | How `they see:` reads what `kubectl get` shows | Ask the API server for a `Table`, as `kubectl` does, through the REST client of the harness, without running `kubectl` | step 2 |
 | Reason of `Reconciling` when an apply fails | `ApplyFailed`, as in the [plan](plan.md#conditions) | step 4 |
 | Cluster domain in a component's address | Decided in the plan: `cluster.local`, until a cluster needs another one | step 3 |
@@ -32,7 +32,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | Step | Title | Status |
 | --- | --- | --- |
 | 0 | Task breakdown | done |
-| 1 | Walking skeleton: an Application whose components run is ready | todo |
+| 1 | Walking skeleton: an Application whose components run is ready | done |
 | 2 | Say which components are not ready, and show it in `kubectl get` | todo |
 | 3 | Report the details of components | todo |
 | 4 | Report the latest change while it rolls out | todo |
@@ -57,7 +57,9 @@ suite waits on it.
     `observedGeneration`, `conditions` and `components`, each with `name`
     and `ready`; the constants of the `Ready` condition and its reasons
     `ComponentsReady` and `ComponentsNotReady`, in
-    `api/v1alpha1/conditions.go`; CRD and DeepCopy regenerated.
+    `api/v1alpha1/conditions.go`; CRD and DeepCopy regenerated. The
+    `Ready` message names the components that aren't ready, in their
+    order: the condition needs a message, and naming them costs nothing.
   - **Readiness:** `stateless.Status` from the Deployment returned by the
     apply: ready once rolled out with every desired replica available,
     zero included; unit tests over Deployment states, including a stale
@@ -65,25 +67,28 @@ suite waits on it.
   - **Controller:** keeps the applied Deployment of each component,
     computes the `Ready` condition and the components, and writes the
     status with a merge patch and an optimistic lock only when it changed
-    ([ADR-0016](../../knowledge/decisions/0016-report-status-with-kstatus-conditions.md));
+    ([ADR-0016](../../knowledge/decisions/0016-report-status-with-kstatus-conditions.md)),
+    leaving a write that conflicts to the reconciliation the newer
+    Application brings, so it logs no error;
     unit tests of the conditions; RBAC on `applications/status`; envtest:
     the status is written with `observedGeneration`, and follows a
     Deployment status written by the test, with no new apply.
   - **Acceptance:** the steps `the Application "…" is ready`, which waits
     for `Ready` on the latest generation, and `the components of the
-    Application "…" are:`.
+    Application "…" are:`; an empty cell of a table of components leaves
+    its property out, as the fixtures of this spec need.
   - **Spec:** status `in-progress`, here and in
     [M1](../milestones/m1-first-application.md).
 - **Depends on:** —
 - **Done when:**
-  - [ ] The two scenarios pass, and their `@wip` tags are removed.
-  - [ ] `kubectl wait --for=condition=Ready application/<name>` returns
+  - [x] The two scenarios pass, and their `@wip` tags are removed.
+  - [x] `kubectl wait --for=condition=Ready application/<name>` returns
     once a hand-applied Application runs.
-  - [ ] `kubectl get application <name> -o yaml` shows the status, and
+  - [x] `kubectl get application <name> -o yaml` shows the status, and
     `kubectl explain application.status` documents it.
-  - [ ] The manager writes the status once per change: its logs and the
+  - [x] The manager writes the status once per change: its logs and the
     Application's `resourceVersion` don't move while nothing changes.
-  - [ ] `just ci` passes.
+  - [x] `just ci` passes.
 
 ## Step 2 — Say which components are not ready, and show it in `kubectl get`
 
@@ -97,8 +102,6 @@ suite waits on it.
     columns.
   - **Readiness:** the message `<n> of <desired> replicas ready` on a
     component that isn't ready; unit tests.
-  - **Controller:** the `Ready` condition's message names the components
-    that aren't ready, in the order of the Application; unit tests.
   - **Acceptance:** the step `is not ready, with the reason "…" and a
     message containing "…"`; the `message` column of `the components of
     the Application "…" are:`, checked only when the table has it; the

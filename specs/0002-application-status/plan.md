@@ -101,8 +101,10 @@ while applying. Readiness of `stateless` is computed in
    `lastTransitionTime` only moves when a condition changes
    (`meta.SetStatusCondition`).
 4. If the status differs from the stored one, write it to the status
-   subresource with a merge patch and an optimistic lock. A stale
-   Application fails the patch and is reconciled again from a fresh read.
+   subresource with a merge patch and an optimistic lock. An Application
+   read from a stale cache fails the patch with a conflict. That is no
+   error: the newer Application is on its way to the cache, and its arrival
+   reconciles it again, so the reconciliation ends quietly.
 5. Return the error of step 2, if any, after the status is written, so it
    is retried with backoff.
 

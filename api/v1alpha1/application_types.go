@@ -8,6 +8,7 @@ import (
 // Kubernetes. Kogg creates the resources of each component.
 //
 // +kubebuilder:object:root=true
+// +kubebuilder:subresource:status
 // +kubebuilder:resource:categories=kogg
 // +kubebuilder:validation:XValidation:rule="size(self.metadata.name) <= 63",message="the name of an Application must be at most 63 characters, as it becomes a label value"
 type Application struct {
@@ -16,6 +17,42 @@ type Application struct {
 
 	// Spec describes the application.
 	Spec ApplicationSpec `json:"spec"`
+
+	// Status reports whether the application and its components are ready.
+	// Only Kogg writes it.
+	Status ApplicationStatus `json:"status,omitempty"`
+}
+
+// ApplicationStatus reports whether an application and its components are
+// ready.
+type ApplicationStatus struct {
+	// ObservedGeneration is the generation of the Application this status
+	// describes.
+	ObservedGeneration int64 `json:"observedGeneration,omitempty"`
+
+	// Conditions are the standard conditions of the Application. Ready is
+	// true when every component is ready.
+	//
+	// +listType=map
+	// +listMapKey=type
+	Conditions []meta.Condition `json:"conditions,omitempty"`
+
+	// Components report whether each component is ready, in the order of
+	// the spec.
+	//
+	// +listType=map
+	// +listMapKey=name
+	Components []ComponentStatus `json:"components,omitempty"`
+}
+
+// ComponentStatus reports whether a component is ready.
+type ComponentStatus struct {
+	// Name is the name of the component.
+	Name string `json:"name"`
+
+	// Ready is true when the workload of the component runs what was last
+	// applied: every desired replica is updated and available.
+	Ready bool `json:"ready"`
 }
 
 // ApplicationList is a list of Applications.

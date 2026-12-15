@@ -11,6 +11,7 @@ import (
 	apps "k8s.io/api/apps/v1"
 	core "k8s.io/api/core/v1"
 	events "k8s.io/api/events/v1"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
@@ -315,4 +316,75 @@ func TestResourceOfAnotherApplicationIsLeftUnchanged(t *testing.T) {
 	g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(&deployment), &deployment)).To(Succeed())
 	g.Expect(deployment.Spec.Template.Spec.Containers).To(HaveExactElements(HaveField("Image", "nginx:1.27")))
 	g.Expect(deployment.OwnerReferences).To(HaveExactElements(HaveField("Name", "shop")))
+}
+
+func TestStatusDescribesTheLatestGenerationOfTheApplication(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"))
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+
+	g.Eventually(func(g Gomega) {
+		g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(app), app)).To(Succeed())
+		g.Expect(app.Status.ObservedGeneration).To(Equal(app.Generation))
+		g.Expect(app.Status.Components).To(HaveExactElements(HaveField("Name", "web")))
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+}
+
+func TestStatusFollowsTheDeploymentWithoutTheApplicationBeingApplied(t *testing.T) {
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"))
+	NewWithT(t).Expect(k8s.Create(t.Context(), app)).To(Succeed())
+	eventuallyReady(t, app, meta.ConditionFalse)
+
+	rollOut(t, client.ObjectKey{Namespace: ns, Name: "web"})
+
+	eventuallyReady(t, app, meta.ConditionTrue)
+	NewWithT(t).Expect(app.Status.Components).To(HaveExactElements(HaveField("Ready", BeTrue())))
+}
+
+func TestStatusIsWrittenOnlyWhenItChanges(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"))
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+	rollOut(t, client.ObjectKey{Namespace: ns, Name: "web"})
+	eventuallyReady(t, app, meta.ConditionTrue)
+	written := app.ResourceVersion
+
+	g.Consistently(func(g Gomega) {
+		g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(app), app)).To(Succeed())
+		g.Expect(app.ResourceVersion).To(Equal(written))
+	}).WithTimeout(2 * time.Second).Should(Succeed())
+}
+
+// eventuallyReady waits until the Ready condition of app has status, for
+// its latest generation, and reads app.
+func eventuallyReady(t *testing.T, app *v1alpha1.Application, status meta.ConditionStatus) {
+	t.Helper()
+	NewWithT(t).Eventually(func(g Gomega) {
+		g.Expect(k8s.Get(t.Context(), client.ObjectKeyFromObject(app), app)).To(Succeed())
+		g.Expect(apimeta.FindStatusCondition(app.Status.Conditions, v1alpha1.ReadyCondition)).To(HaveValue(And(
+			HaveField("Status", status),
+			HaveField("ObservedGeneration", app.Generation),
+		)))
+	}).WithTimeout(10 * time.Second).Should(Succeed())
+}
+
+// rollOut writes the status the Deployment controller would once every
+// replica of the Deployment runs its latest template and is available:
+// envtest has no Deployment controller.
+func rollOut(t *testing.T, key client.ObjectKey) {
+	t.Helper()
+	var deployment apps.Deployment
+	eventuallyGet(t, key, &deployment)
+	replicas := *deployment.Spec.Replicas
+	deployment.Status = apps.DeploymentStatus{
+		ObservedGeneration: deployment.Generation,
+		Replicas:           replicas,
+		UpdatedReplicas:    replicas,
+		ReadyReplicas:      replicas,
+		AvailableReplicas:  replicas,
+	}
+	NewWithT(t).Expect(k8s.Status().Update(t.Context(), &deployment)).To(Succeed())
 }

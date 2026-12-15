@@ -12,7 +12,8 @@ import (
 )
 
 // examples are the components a table describes, one per row: the name and
-// type of a component, and its properties in the other columns.
+// type of a component, and its properties in the other columns. An empty
+// cell leaves its property out.
 type examples struct {
 	harness.Table
 }
@@ -58,8 +59,8 @@ func componentOf(row map[string]string) (map[string]any, error) {
 	component := map[string]any{"name": row["name"], "type": row["type"]}
 	props := map[string]any{}
 	for column, read := range properties {
-		value, given := row[column]
-		if !given {
+		value := row[column]
+		if value == "" {
 			continue
 		}
 		v, err := read(value)

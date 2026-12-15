@@ -3,7 +3,6 @@ Feature: Report readiness
   ready when every desired replica of its Deployment is updated and
   available.
 
-  @wip
   Scenario: An Application whose components run is ready
     When the application developer applies the Application "shop" with the components:
       | name   | type      | image      | port |
@@ -29,7 +28,6 @@ Feature: Report readiness
       | web    | true  |                       |
       | mailer | false | 0 of 1 replicas ready |
 
-  @wip
   Scenario: A component scaled to zero is ready
     When the application developer applies the Application "shop" with the components:
       | name | type      | image      | replicas |

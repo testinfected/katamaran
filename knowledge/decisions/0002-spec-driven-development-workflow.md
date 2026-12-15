@@ -3,7 +3,7 @@ type: Decision
 title: "ADR-0002: Spec-driven development workflow"
 description: "Work is specified per feature under specs/NNNN-slug/ with spec.md (stories), plan.md (design), Gherkin example fixtures run as acceptance tests, and tasks.md, kept up to date as the feature evolves, each phase and step one commit reviewed by a person."
 tags: [adr, process, specs, sdd, workflow]
-generated: { by: agent/claude, at: "2026-12-12T04:49:48Z" }
+generated: { by: agent/mcp, at: "2026-12-15T23:42:03Z" }
 status: draft
 ---
 
@@ -193,7 +193,9 @@ lock it.
 3. **Steps:** `tasks.md`, which is step 0, then synced to the tracker if
    there is one.
 4. **Implementation:** one step of `tasks.md` at a time, outside-in. The first
-   test of a step is the acceptance test driven by its fixture.
+   test of a step is the acceptance test driven by its fixture. At the start
+   of each step, the agent asks whether to do the whole step then one
+   review, or [one test at a time](../conventions/test-driven-steps.md).
 
 The last step closes the feature: all fixtures pass, the spec moves to
 `done`, and what we learned flows back into `knowledge/`. Domain concepts go

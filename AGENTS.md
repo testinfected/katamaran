@@ -33,7 +33,9 @@ spec `0001-application-components` is in progress.
   or the bundle, update them in the same commit and say so.
 - **Each step is a small vertical slice** whose result can be seen and
   tested, never a technical layer alone. Read ahead in `tasks.md` to guide
-  design, but don't build for a later step. Follow the step rules and the
+  design, but don't build for a later step. At the start of each step, ask
+  whether to do the whole step or one test at a time
+  (`knowledge/conventions/test-driven-steps.md`). Follow the step rules and the
   definition of done in ADR-0002.
 - **Run `just lint` before every commit**, on its own, not piped into
   another command. It must pass, and so must the tests once there is code.

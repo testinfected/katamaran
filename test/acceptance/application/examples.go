@@ -18,12 +18,18 @@ type examples struct {
 	harness.Table
 }
 
-// properties are the columns of the properties of a component, and how each
-// reads its value.
-var properties = map[string]func(string) (any, error){
-	"image":    text,
-	"replicas": number,
-	"port":     port,
+// property is the property of a component a column sets, and how it reads
+// the cell.
+type property struct {
+	name string
+	read func(cell string) (any, error)
+}
+
+// properties are the columns of the properties of a component.
+var properties = map[string]property{
+	"image":    {"image", text},
+	"replicas": {"replicas", number},
+	"port":     {"ports", onePort},
 }
 
 func newExamples(table *godog.Table) (examples, error) {
@@ -32,8 +38,8 @@ func newExamples(table *godog.Table) (examples, error) {
 		return examples{}, err
 	}
 	err = t.OnlyColumns(func(c string) bool {
-		_, property := properties[c]
-		return c == "name" || c == "type" || property
+		_, isProperty := properties[c]
+		return c == "name" || c == "type" || isProperty
 	})
 	if err != nil {
 		return examples{}, fmt.Errorf("table of components: %w", err)
@@ -58,37 +64,28 @@ func (e examples) components() ([]any, error) {
 func componentOf(row map[string]string) (map[string]any, error) {
 	component := map[string]any{"name": row["name"], "type": row["type"]}
 	props := map[string]any{}
-	for column, read := range properties {
-		value := row[column]
-		if value == "" {
+	for column, p := range properties {
+		cell := row[column]
+		if cell == "" {
 			continue
 		}
-		v, err := read(value)
+		value, err := p.read(cell)
 		if err != nil {
 			return nil, fmt.Errorf("component %q, %s: %w", row["name"], column, err)
 		}
-		props[propertyName(column)] = v
+		props[p.name] = value
 	}
 	component["properties"] = props
 	return component, nil
 }
 
-// port reads a port number as the one port of a component.
-func port(value string) (any, error) {
+// onePort reads a port number as the one port of a component.
+func onePort(value string) (any, error) {
 	n, err := number(value)
 	if err != nil {
 		return nil, err
 	}
 	return []any{map[string]any{"port": n}}, nil
-}
-
-// propertyName returns the property a column sets: the port column sets the
-// list of ports.
-func propertyName(column string) string {
-	if column == "port" {
-		return "ports"
-	}
-	return column
 }
 
 func text(value string) (any, error) {

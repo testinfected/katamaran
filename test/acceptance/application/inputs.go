@@ -11,10 +11,10 @@ import (
 	"github.com/testinfected/kogg/test/acceptance/harness"
 )
 
-// examples are the components a table describes, one per row: the name and
-// type of a component, and its properties in the other columns. An empty
-// cell leaves its property out.
-type examples struct {
+// inputs are the components a table of a Given or When step describes, one
+// per row: the name and type of a component, and its properties in the
+// other columns. An empty cell leaves its property out.
+type inputs struct {
 	harness.Table
 }
 
@@ -32,23 +32,23 @@ var properties = map[string]property{
 	"port":     {"ports", onePort},
 }
 
-func newExamples(table *godog.Table) (examples, error) {
+func newInputs(table *godog.Table) (inputs, error) {
 	t, err := harness.ReadTable(table)
 	if err != nil {
-		return examples{}, err
+		return inputs{}, err
 	}
 	err = t.OnlyColumns(func(c string) bool {
 		_, isProperty := properties[c]
 		return c == "name" || c == "type" || isProperty
 	})
 	if err != nil {
-		return examples{}, fmt.Errorf("table of components: %w", err)
+		return inputs{}, fmt.Errorf("table of components: %w", err)
 	}
-	return examples{t}, nil
+	return inputs{t}, nil
 }
 
 // components returns the components of the table, as plain YAML.
-func (e examples) components() ([]any, error) {
+func (e inputs) components() ([]any, error) {
 	components := make([]any, 0, len(e.Rows))
 	for _, row := range e.Rows {
 		component, err := componentOf(row)

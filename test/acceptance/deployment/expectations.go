@@ -13,7 +13,7 @@ import (
 )
 
 // deployments are the columns of a table of Deployments.
-var deployments = harness.Columns[apps.Deployment]{
+var deployments = harness.Projection[apps.Deployment]{
 	"name":     func(d apps.Deployment) string { return d.Name },
 	"image":    func(d apps.Deployment) string { return container(d).Image },
 	"replicas": replicas,
@@ -21,18 +21,18 @@ var deployments = harness.Columns[apps.Deployment]{
 }
 
 // ports are the columns of a table of the ports of a container.
-var ports = harness.Columns[core.ContainerPort]{
+var ports = harness.Projection[core.ContainerPort]{
 	"name":           func(p core.ContainerPort) string { return p.Name },
 	"container port": func(p core.ContainerPort) string { return strconv.Itoa(int(p.ContainerPort)) },
 	"protocol":       func(p core.ContainerPort) string { return string(p.Protocol) },
 }
 
-func newDeploymentExamples(table *godog.Table) (harness.Examples[apps.Deployment], error) {
-	return harness.NewExamples("Deployments", table, deployments)
+func newDeploymentExpectations(table *godog.Table) (harness.Expectations[apps.Deployment], error) {
+	return harness.NewExpectations("Deployments", table, deployments)
 }
 
-func newPortExamples(table *godog.Table) (harness.Examples[core.ContainerPort], error) {
-	return harness.NewExamples("ports", table, ports)
+func newPortExpectations(table *godog.Table) (harness.Expectations[core.ContainerPort], error) {
+	return harness.NewExpectations("ports", table, ports)
 }
 
 // container returns the container of a Deployment, which has one, or an

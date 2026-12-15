@@ -36,7 +36,7 @@ type component struct {
 }
 
 // components are the columns of a table of components.
-var components = harness.Columns[component]{
+var components = harness.Projection[component]{
 	"name":  func(c component) string { return c.Name },
 	"ready": func(c component) string { return strconv.FormatBool(c.Ready) },
 }
@@ -64,13 +64,13 @@ func (s Steps) expectReady(ctx context.Context, name string) error {
 // what the table says, in its order. Only the columns of the table are
 // compared.
 func (s Steps) expectComponents(ctx context.Context, name string, table *godog.Table) error {
-	examples, err := harness.NewExamples("components", table, components)
+	expectations, err := harness.NewExpectations("components", table, components)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
 		app := s.latest(ctx, g, name)
-		g.Expect(examples.Of(app.Status.Components)).To(Equal(examples.Expected()), "components of the Application %s", name)
+		g.Expect(expectations.Of(app.Status.Components)).To(Equal(expectations.Expected()), "components of the Application %s", name)
 	})
 }
 

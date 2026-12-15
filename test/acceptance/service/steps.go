@@ -17,13 +17,13 @@ import (
 )
 
 // services are the columns of a table of Services.
-var services = harness.Columns[core.Service]{
+var services = harness.Projection[core.Service]{
 	"name": func(s core.Service) string { return s.Name },
 	"type": func(s core.Service) string { return string(s.Spec.Type) },
 }
 
 // ports are the columns of a table of the ports of a Service.
-var ports = harness.Columns[core.ServicePort]{
+var ports = harness.Projection[core.ServicePort]{
 	"name":        func(p core.ServicePort) string { return p.Name },
 	"port":        func(p core.ServicePort) string { return strconv.Itoa(int(p.Port)) },
 	"target port": func(p core.ServicePort) string { return p.TargetPort.String() },
@@ -45,25 +45,25 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 // expectServices checks that the Services of the scenario's namespace are
 // those of the table, on the columns it has.
 func (s Steps) expectServices(ctx context.Context, table *godog.Table) error {
-	examples, err := harness.NewExamples("Services", table, services)
+	expectations, err := harness.NewExpectations("Services", table, services)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
-		g.Expect(examples.Of(s.list(ctx, g))).To(ConsistOf(examples.Expected()))
+		g.Expect(expectations.Of(s.list(ctx, g))).To(ConsistOf(expectations.Expected()))
 	})
 }
 
 // expectPorts checks that a Service exposes exactly the ports of the table.
 func (s Steps) expectPorts(ctx context.Context, name string, table *godog.Table) error {
-	examples, err := harness.NewExamples("ports", table, ports)
+	expectations, err := harness.NewExpectations("ports", table, ports)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
 		var service core.Service
 		g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &service)).To(Succeed())
-		g.Expect(examples.Of(service.Spec.Ports)).To(ConsistOf(examples.Expected()))
+		g.Expect(expectations.Of(service.Spec.Ports)).To(ConsistOf(expectations.Expected()))
 	})
 }
 

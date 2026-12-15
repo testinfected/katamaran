@@ -52,14 +52,14 @@ func (s Steps) createForeign(ctx context.Context, name, image string) error {
 // expectDeployments checks that the Deployments of the scenario's namespace
 // are those of the table, on the columns it has, and stay so.
 func (s Steps) expectDeployments(ctx context.Context, table *godog.Table) error {
-	examples, err := newDeploymentExamples(table)
+	expectations, err := newDeploymentExpectations(table)
 	if err != nil {
 		return err
 	}
 	return harness.Settles(func(g Gomega) {
 		var list apps.DeploymentList
 		g.Expect(s.Client.List(ctx, &list, client.InNamespace(s.Namespace))).To(Succeed())
-		g.Expect(examples.Of(list.Items)).To(ConsistOf(examples.Expected()))
+		g.Expect(expectations.Of(list.Items)).To(ConsistOf(expectations.Expected()))
 	})
 }
 
@@ -97,13 +97,13 @@ func (s Steps) expectEnvironment(ctx context.Context, name string, table *godog.
 // expectPorts checks that the container of a Deployment listens on exactly
 // the ports of the table.
 func (s Steps) expectPorts(ctx context.Context, name string, table *godog.Table) error {
-	examples, err := newPortExamples(table)
+	expectations, err := newPortExpectations(table)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
 		var deployment apps.Deployment
 		g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: name}, &deployment)).To(Succeed())
-		g.Expect(examples.Of(container(deployment).Ports)).To(ConsistOf(examples.Expected()))
+		g.Expect(expectations.Of(container(deployment).Ports)).To(ConsistOf(expectations.Expected()))
 	})
 }

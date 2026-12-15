@@ -110,11 +110,11 @@ func (s Steps) applyDocument(ctx context.Context, doc *godog.DocString) error {
 
 // applyComponents applies an Application with the components of a table.
 func (s Steps) applyComponents(ctx context.Context, name string, table *godog.Table) error {
-	examples, err := newExamples(table)
+	inputs, err := newInputs(table)
 	if err != nil {
 		return err
 	}
-	components, err := examples.components()
+	components, err := inputs.components()
 	if err != nil {
 		return err
 	}
@@ -137,12 +137,12 @@ func (s Steps) appliedComponents(ctx context.Context, name string, table *godog.
 	if err := s.rejected(); err != nil {
 		return err
 	}
-	examples, err := newExamples(table)
+	inputs, err := newInputs(table)
 	if err != nil {
 		return err
 	}
 	return harness.Eventually(func(g Gomega) {
-		for _, row := range examples.Rows {
+		for _, row := range inputs.Rows {
 			var deployment apps.Deployment
 			g.Expect(s.Client.Get(ctx, client.ObjectKey{Namespace: s.Namespace, Name: row["name"]}, &deployment)).To(Succeed())
 			g.Expect(harness.Owner(&deployment)).To(Equal("Application/"+name), "owner of the Deployment %s", row["name"])

@@ -25,7 +25,7 @@ type resource struct {
 }
 
 // resources are the columns of a table of resources.
-var resources = harness.Columns[resource]{
+var resources = harness.Projection[resource]{
 	"kind":  func(r resource) string { return r.kind },
 	"name":  func(r resource) string { return r.object.GetName() },
 	"owner": func(r resource) string { return harness.Owner(r.object) },
@@ -46,7 +46,7 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 // expectResources checks that the Deployments and Services of the
 // scenario's namespace are those of the table, on the columns it has.
 func (s Steps) expectResources(ctx context.Context, table *godog.Table) error {
-	examples, err := harness.NewExamples("resources", table, resources)
+	expectations, err := harness.NewExpectations("resources", table, resources)
 	if err != nil {
 		return err
 	}
@@ -62,7 +62,7 @@ func (s Steps) expectResources(ctx context.Context, table *godog.Table) error {
 		for i := range services.Items {
 			found = append(found, resource{"Service", &services.Items[i]})
 		}
-		g.Expect(examples.Of(found)).To(ConsistOf(examples.Expected()))
+		g.Expect(expectations.Of(found)).To(ConsistOf(expectations.Expected()))
 	})
 }
 

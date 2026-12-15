@@ -23,4 +23,4 @@ styles/*
 !styles/config/
 styles/config/*
 !styles/config/vocabularies/
-.serena/cache/
+.serena/

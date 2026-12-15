@@ -134,6 +134,11 @@ rendering of `stateless` in package `internal/component/stateless`.
       ([ADR-0007](../../knowledge/decisions/0007-write-resources-with-server-side-apply.md)).
 4. Return without requeue: changes come from watches.
 
+When the namespace is being deleted, its resources may go before their
+Application, which then can't create them again: the API server refuses
+new resources in a terminating namespace. Kogg stops there without an
+error, as the Application goes too.
+
 Server-side apply sends the whole desired state and owns only the fields it
 sets, so reconciliation is idempotent and other controllers keep their
 fields. Forcing conflicts is safe because a resource is only applied once

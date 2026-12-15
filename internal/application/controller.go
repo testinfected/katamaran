@@ -53,10 +53,22 @@ func (r *Reconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Resu
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
 	components, err := r.reconcileComponents(ctx, &app)
+	if namespaceTerminating(err) {
+		ctrl.LoggerFrom(ctx).V(1).Info("Left alone an Application whose namespace is being deleted")
+		return ctrl.Result{}, nil
+	}
 	if err != nil {
 		return ctrl.Result{}, err
 	}
 	return ctrl.Result{}, r.reportStatus(ctx, &app, components)
+}
+
+// namespaceTerminating tells whether err is the refusal to create a resource
+// in a namespace being deleted. Its resources may go before their
+// Application, which then can't create them again. That is no error: the
+// Application goes too.
+func namespaceTerminating(err error) bool {
+	return apierrors.HasStatusCause(err, core.NamespaceTerminatingCause)
 }
 
 // reconcileComponents applies the resources of each component of app, and

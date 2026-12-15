@@ -360,6 +360,25 @@ func TestStatusIsWrittenOnlyWhenItChanges(t *testing.T) {
 
 // eventuallyReady waits until the Ready condition of app has status, for
 // its latest generation, and reads app.
+func TestApplicationIsLeftAloneOnceItsNamespaceIsBeingDeleted(t *testing.T) {
+	g := NewWithT(t)
+	ns := newNamespace(t)
+	app := shop(ns, component("web", "nginx:1.27"))
+	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
+	var deployment apps.Deployment
+	eventuallyGet(t, client.ObjectKey{Namespace: ns, Name: "web"}, &deployment)
+	// Envtest has no namespace controller: the namespace stays terminating,
+	// and no garbage collector, so the Deployment goes by hand, before its
+	// Application, as it may when a namespace is deleted
+	g.Expect(k8s.Delete(t.Context(), &core.Namespace{Name: ns})).To(Succeed())
+	g.Expect(k8s.Delete(t.Context(), &deployment)).To(Succeed())
+
+	reconciler := &application.Reconciler{Client: k8s}
+	_, err := reconciler.Reconcile(t.Context(), ctrl.Request{NamespacedName: client.ObjectKeyFromObject(app)})
+
+	g.Expect(err).NotTo(HaveOccurred())
+}
+
 func eventuallyReady(t *testing.T, app *v1alpha1.Application, status meta.ConditionStatus) {
 	t.Helper()
 	NewWithT(t).Eventually(func(g Gomega) {

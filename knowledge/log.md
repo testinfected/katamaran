@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+* **Update** [2026-12-15T02:38:16Z]: Updated concept `conventions/repository.md`. — gopls is pinned in mise for Serena, .serena/ is not committed, and just lint checks the Markdown of specs/.
 * **Creation** [2026-12-15T02:10:33Z]: Documented concept `decisions/0016-report-status-with-kstatus-conditions.md` (ADR-0016: Report status with kstatus conditions). — Proposed with the plan of spec 0002 application status.
 
 ## 2026-12-14

@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/claude, at: "2026-12-14T05:51:21Z" }
+generated: { by: agent/mcp, at: "2026-12-15T02:38:16Z" }
 status: stable
 ---
 
@@ -43,9 +43,12 @@ it.
 ## Tools
 
 - **mise** installs every tool listed in `mise.toml`: the agent tooling
-  (okf, just, rumdl, Vale, and uv for Serena) and the Kubernetes tooling
-  (Go, kind, kubectl, ko). Run `mise install` after cloning. mise also
-  sets `KIND_EXPERIMENTAL_PROVIDER=podman` for the project.
+  (okf, just, rumdl, Vale, and uv and gopls for Serena) and the Kubernetes
+  tooling (Go, kind, kubectl, ko). Run `mise install` after cloning. mise
+  also sets `KIND_EXPERIMENTAL_PROVIDER=podman` for the project. mise
+  trusts a `mise.toml` by its path: after moving or cloning the repository,
+  run `mise trust`, or every tool it pins fails to start, the MCP servers
+  included.
 - **Go** comes from `go.mod`: the `go` line sets the language version, and
   the `toolchain` line pins the exact release. mise, the `go` command and
   `setup-go` in CI all use the `toolchain` line, so changing it changes the
@@ -67,9 +70,12 @@ it.
   sentences about behaviour.
 - **okf** reads, changes and validates the knowledge bundle.
 - **Serena** gives agents semantic code navigation and editing through the
-  Go language server: find symbols, references and implementations, and
-  edit by symbol. It runs as an MCP server with `uvx`, and keeps its project
-  settings in `.serena/`.
-- **rumdl** checks and formats Markdown.
+  Go language server, gopls: find symbols, references and implementations,
+  and edit by symbol. It runs as an MCP server with `uvx`, on its default
+  language-server backend; its JetBrains backend needs a paid plugin. It
+  keeps its settings, memories and cache in `.serena/`, which is not
+  committed.
+- **rumdl** checks and formats Markdown: `just lint` checks `knowledge/`,
+  `specs/` and the README.
 - **Vale** checks commit messages.
 - IDE files such as `.idea/` are not committed.

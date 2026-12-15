@@ -33,10 +33,10 @@ mod cluster "just/cluster.just"
 _:
     just --list --list-submodules
 
-# Lint the knowledge bundle, the Go code and the GitHub workflows
+# Lint the knowledge bundle, the specs, the Go code and the GitHub workflows
 lint:
     okf validate knowledge --strict
-    rumdl check knowledge README.md
+    rumdl check knowledge specs README.md
     golangci-lint run --build-tags acceptance
     actionlint
 

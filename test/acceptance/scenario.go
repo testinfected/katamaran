@@ -49,7 +49,7 @@ func (s scenario) register(sc *godog.ScenarioContext) {
 
 // createNamespace gives the scenario a namespace of its own.
 func (s scenario) createNamespace(ctx context.Context, _ *godog.Scenario) (context.Context, error) {
-	s.Namespace = "kat-" + rand.String(6)
+	s.Namespace = "kogg-scenario-" + rand.String(6)
 	ns := &core.Namespace{Name: s.Namespace}
 	return ctx, s.Client.Create(ctx, ns)
 }

@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Kogg's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/claude, at: "2026-12-14T05:43:47Z" }
+generated: { by: agent/mcp, at: "2026-12-16T00:02:01Z" }
 status: draft
 ---
 
@@ -91,14 +91,6 @@ package.
 2. **Terminal output:** a CLI would use the charm.sh libraries, like the
    manager's logs, which are to use Charm's `log` (step 1.3 of spec
    `0001`).
-
-## Reconciliation
-
-1. **Deleted namespaces:** when a namespace is deleted, the garbage
-   collector can remove the resources of an Application before the
-   Application itself, and Kogg then tries to recreate them in the
-   terminating namespace, logging errors until the Application is gone.
-   Should it skip Applications being deleted, or namespaces terminating?
 
 ## Delivery
 

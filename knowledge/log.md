@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-16
+
+* **Update** [2026-12-16T00:02:01Z]: Updated concept `project/open-questions.md`. — Answered: Kogg leaves alone an Application whose namespace is being deleted.
+
 ## 2026-12-15
 
 * **Update** [2026-12-15T23:54:49Z]: Updated concept `conventions/commits.md`. — Examples of commit subjects for each phase and step of a spec.

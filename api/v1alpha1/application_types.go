@@ -10,6 +10,8 @@ import (
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
 // +kubebuilder:resource:categories=kogg
+// +kubebuilder:printcolumn:name="Ready",type=string,JSONPath=`.status.conditions[?(@.type=="Ready")].status`
+// +kubebuilder:printcolumn:name="Age",type=date,JSONPath=`.metadata.creationTimestamp`
 // +kubebuilder:validation:XValidation:rule="size(self.metadata.name) <= 63",message="the name of an Application must be at most 63 characters, as it becomes a label value"
 type Application struct {
 	meta.TypeMeta   `json:",inline"`
@@ -53,6 +55,11 @@ type ComponentStatus struct {
 	// Ready is true when the workload of the component runs what was last
 	// applied: every desired replica is updated and available.
 	Ready bool `json:"ready"`
+
+	// Message says why the component isn't ready, for people to read.
+	//
+	// +optional
+	Message string `json:"message,omitempty"`
 }
 
 // ApplicationList is a list of Applications.

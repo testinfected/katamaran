@@ -1,20 +1,32 @@
 package stateless
 
 import (
+	"fmt"
+
 	apps "k8s.io/api/apps/v1"
 
 	"github.com/testinfected/kogg/api/v1alpha1"
 )
 
 // Status reports whether component c is ready, from its Deployment as the
-// API server stored it. The component is ready when the Deployment runs
-// what was last applied: every desired replica is updated and available,
-// zero included.
+// API server stored it, and if not, says why in its message. The component
+// is ready when the Deployment runs what was last applied: every desired
+// replica is updated and available, zero included.
 func Status(c v1alpha1.Component, deployment *apps.Deployment) v1alpha1.ComponentStatus {
-	return v1alpha1.ComponentStatus{
+	status := v1alpha1.ComponentStatus{
 		Name:  c.Name,
 		Ready: rolledOut(deployment) && allAvailable(deployment),
 	}
+	if !status.Ready {
+		status.Message = replicasReady(deployment)
+	}
+	return status
+}
+
+// replicasReady says how many of the desired replicas of the Deployment are
+// available.
+func replicasReady(d *apps.Deployment) string {
+	return fmt.Sprintf("%d of %d replicas ready", d.Status.AvailableReplicas, desiredReplicas(d))
 }
 
 // rolledOut tells whether every pod of the Deployment runs its latest

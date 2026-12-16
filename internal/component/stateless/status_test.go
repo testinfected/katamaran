@@ -55,6 +55,22 @@ func TestComponentIsNotReadyWhileSomeReplicasAreUnavailable(t *testing.T) {
 	g.Expect(status.Ready).To(BeFalse())
 }
 
+func TestComponentNotReadySaysHowManyOfItsReplicasAreReady(t *testing.T) {
+	g := NewWithT(t)
+
+	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
+
+	g.Expect(status.Message).To(Equal("1 of 2 replicas ready"))
+}
+
+func TestComponentReadyHasNoMessage(t *testing.T) {
+	g := NewWithT(t)
+
+	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 2)))
+
+	g.Expect(status.Message).To(BeEmpty())
+}
+
 func TestComponentIsNotReadyBeforeTheDeploymentControllerSawTheLatestGeneration(t *testing.T) {
 	g := NewWithT(t)
 	previous := rolledOut(2, 2)

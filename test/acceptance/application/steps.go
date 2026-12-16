@@ -52,6 +52,7 @@ func (s Steps) Register(sc *godog.ScenarioContext) {
 	sc.Step(`^the application developer applied the Application "([^"]*)" with the components:$`, s.appliedComponents)
 	sc.Step(rejectedStep, s.expectRejection)
 	s.registerStatus(sc)
+	s.registerListing(sc)
 	sc.StepContext().Before(s.failOnRejection)
 	sc.After(s.failOnUncheckedRejection)
 }

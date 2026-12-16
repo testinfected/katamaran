@@ -37,14 +37,13 @@ Feature: Report readiness
       | name | ready |
       | web  | true  |
 
-  @wip
   Scenario: Listing Applications shows whether they are ready
     Given the application developer applied the Application "shop" with the components:
       | name | type      | image      |
       | web  | stateless | nginx:1.27 |
     And the application developer applies the Application "blog" with the components:
       | name | type      | image                       |
-      | web  | stateless | registry.invalid/blog:0.0.0 |
+      | blog | stateless | registry.invalid/blog:0.0.0 |
     When the application developer lists the Applications
     Then they see:
       | name | ready |

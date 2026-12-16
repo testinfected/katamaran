@@ -16,7 +16,14 @@ spec:
     singular: application
   scope: Namespaced
   versions:
-  - name: v1alpha1
+  - additionalPrinterColumns:
+    - jsonPath: .status.conditions[?(@.type=="Ready")].status
+      name: Ready
+      type: string
+    - jsonPath: .metadata.creationTimestamp
+      name: Age
+      type: date
+    name: v1alpha1
     schema:
       openAPIV3Schema:
         description: |-
@@ -166,6 +173,10 @@ spec:
                 items:
                   description: ComponentStatus reports whether a component is ready.
                   properties:
+                    message:
+                      description: Message says why the component isn't ready, for
+                        people to read.
+                      type: string
                     name:
                       description: Name is the name of the component.
                       type: string

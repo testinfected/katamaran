@@ -33,7 +33,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | --- | --- | --- |
 | 0 | Task breakdown | done |
 | 1 | Walking skeleton: an Application whose components run is ready | done |
-| 2 | Say which components are not ready, and show it in `kubectl get` | todo |
+| 2 | Say which components are not ready, and show it in `kubectl get` | done |
 | 3 | Report the details of components | todo |
 | 4 | Report the latest change while it rolls out | todo |
 | 5 | Report conflicts with foreign resources | todo |
@@ -102,18 +102,17 @@ suite waits on it.
     columns.
   - **Readiness:** the message `<n> of <desired> replicas ready` on a
     component that isn't ready; unit tests.
-  - **Acceptance:** the step `is not ready, with the reason "…" and a
-    message containing "…"`; the `message` column of `the components of
-    the Application "…" are:`, checked only when the table has it; the
-    steps `the application developer lists the Applications` and `they
-    see:`, as decided above.
+  - **Acceptance:** the steps `the application developer lists the
+    Applications` and `they see:`, as decided above. The steps on a
+    component that isn't ready wait for step 4, the first scenario to use
+    them.
 - **Depends on:** step 1.
 - **Done when:**
-  - [ ] The scenario passes, and its `@wip` tag is removed.
-  - [ ] `kubectl get applications` shows `NAME`, `READY` and `AGE`.
-  - [ ] `kubectl describe application <name>` shows which component isn't
+  - [x] The scenario passes, and its `@wip` tag is removed.
+  - [x] `kubectl get applications` shows `NAME`, `READY` and `AGE`.
+  - [x] `kubectl describe application <name>` shows which component isn't
     ready and why.
-  - [ ] `just ci` passes.
+  - [x] `just ci` passes.
 
 ## Step 3 — Report the details of components
 
@@ -148,7 +147,9 @@ suite waits on it.
     `Progressing` and `ApplyFailed`.
   - **Readiness:** `stateless.Status` also says whether the Deployment has
     rolled out: every pod runs the latest template, available or not; unit
-    tests.
+    tests. While pods of an older template remain, the message of a
+    component that isn't ready must not count them: today it counts every
+    available pod, such as `3 of 2 replicas ready` during a surge.
   - **Controller:** `Reconciling` is set while a component rolls out, with
     a message naming it and its updated replicas, or while an apply fails,
     and removed otherwise; the error is returned after the status is
@@ -158,7 +159,10 @@ suite waits on it.
   - **Acceptance:** the steps `the status of the Application "…"
     describes its latest generation`, `is not reconciling` and
     `is not stalled`, which wait for the Application to settle on its
-    latest generation, then check the condition.
+    latest generation, then check the condition; the step `is not ready,
+    with the reason "…" and a message containing "…"`; the `message`
+    column of `the components of the Application "…" are:`, checked only
+    when the table has it.
 - **Depends on:** step 2, for the component's message.
 - **Done when:**
   - [ ] The two scenarios pass, and their `@wip` tags are removed.

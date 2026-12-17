@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-17
+
+* **Update** [2026-12-17T04:49:24Z]: Updated concept `conventions/test-driven-steps.md`. — Show each failed assertion as the test runner prints it, not a one-line summary.
+
 ## 2026-12-16
 
 * **Update** [2026-12-16T00:02:01Z]: Updated concept `project/open-questions.md`. — Answered: Kogg leaves alone an Application whose namespace is being deleted.

@@ -173,6 +173,14 @@ spec:
                 items:
                   description: ComponentStatus reports whether a component is ready.
                   properties:
+                    details:
+                      additionalProperties:
+                        type: string
+                      description: |-
+                        Details are facts about the component for people to read, chosen by
+                        its component type, such as its replicas. Tools must not rely on them:
+                        they read the conditions and ready instead.
+                      type: object
                     message:
                       description: Message says why the component isn't ready, for
                         people to read.

@@ -60,6 +60,13 @@ type ComponentStatus struct {
 	//
 	// +optional
 	Message string `json:"message,omitempty"`
+
+	// Details are facts about the component for people to read, chosen by
+	// its component type, such as its replicas. Tools must not rely on them:
+	// they read the conditions and ready instead.
+	//
+	// +optional
+	Details map[string]string `json:"details,omitempty"`
 }
 
 // ApplicationList is a list of Applications.

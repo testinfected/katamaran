@@ -34,7 +34,7 @@ done in `knowledge/conventions/definition-of-done.md`. In this spec, also:
 | 0 | Task breakdown | done |
 | 1 | Walking skeleton: an Application whose components run is ready | done |
 | 2 | Say which components are not ready, and show it in `kubectl get` | done |
-| 3 | Report the details of components | todo |
+| 3 | Report the details of components | done |
 | 4 | Report the latest change while it rolls out | todo |
 | 5 | Report conflicts with foreign resources | todo |
 | 6 | Close the feature | todo |
@@ -129,9 +129,9 @@ suite waits on it.
     the scenario.
 - **Depends on:** step 1.
 - **Done when:**
-  - [ ] The scenario passes, and its `@wip` tag is removed.
-  - [ ] From a pod in the namespace, the reported `address` answers.
-  - [ ] `just ci` passes.
+  - [x] The scenario passes, and its `@wip` tag is removed.
+  - [x] From a pod in the namespace, the reported `address` answers.
+  - [x] `just ci` passes.
 
 ## Step 4 — Report the latest change while it rolls out
 

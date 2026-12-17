@@ -7,6 +7,7 @@ import (
 	apps "k8s.io/api/apps/v1"
 	"k8s.io/utils/ptr"
 
+	"github.com/testinfected/kogg/api/v1alpha1"
 	"github.com/testinfected/kogg/internal/component/stateless"
 )
 
@@ -61,6 +62,32 @@ func TestComponentNotReadySaysHowManyOfItsReplicasAreReady(t *testing.T) {
 	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
 
 	g.Expect(status.Message).To(Equal("1 of 2 replicas ready"))
+}
+
+func TestComponentReportsItsReplicasAsAvailableOverDesired(t *testing.T) {
+	g := NewWithT(t)
+
+	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
+
+	g.Expect(status.Details).To(HaveKeyWithValue("replicas", "1/2"))
+}
+
+func TestExposedComponentReportsTheAddressOfItsService(t *testing.T) {
+	g := NewWithT(t)
+	d := deployment(1, rolledOut(1, 1))
+	d.Namespace = "demo"
+
+	status := stateless.Status(api(v1alpha1.Port{Port: 8080}), d)
+
+	g.Expect(status.Details).To(HaveKeyWithValue("address", "api.demo.svc.cluster.local"))
+}
+
+func TestComponentWithoutPortsReportsNoAddress(t *testing.T) {
+	g := NewWithT(t)
+
+	status := stateless.Status(web(nil), deployment(1, rolledOut(1, 1)))
+
+	g.Expect(status.Details).NotTo(HaveKey("address"))
 }
 
 func TestComponentReadyHasNoMessage(t *testing.T) {

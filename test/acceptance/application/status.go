@@ -4,7 +4,10 @@ package application
 
 import (
 	"context"
+	"fmt"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/cucumber/godog"
 	. "github.com/onsi/gomega"
@@ -31,8 +34,9 @@ type observed struct {
 // component is what the application developer reads of the status of a
 // component.
 type component struct {
-	Name  string `json:"name"`
-	Ready bool   `json:"ready"`
+	Name    string            `json:"name"`
+	Ready   bool              `json:"ready"`
+	Details map[string]string `json:"details"`
 }
 
 // components are the columns of a table of components.
@@ -45,6 +49,7 @@ var components = harness.Projection[component]{
 func (s Steps) registerStatus(sc *godog.ScenarioContext) {
 	sc.Step(`^the Application "([^"]*)" is ready$`, s.expectReady)
 	sc.Step(`^the components of the Application "([^"]*)" are:$`, s.expectComponents)
+	sc.Step(`^the details of the component "([^"]*)" of the Application "([^"]*)" are:$`, s.expectDetails)
 }
 
 // expectReady waits until the Application is ready, as of its latest
@@ -71,6 +76,26 @@ func (s Steps) expectComponents(ctx context.Context, name string, table *godog.T
 	return harness.Eventually(func(g Gomega) {
 		app := s.latest(ctx, g, name)
 		g.Expect(expectations.Of(app.Status.Components)).To(Equal(expectations.Expected()), "components of the Application %s", name)
+	})
+}
+
+// expectDetails waits until the component of the Application reports the
+// details of the table, and no others. The table has one detail per row,
+// its name then its value, where <namespace> stands for the namespace of
+// the scenario.
+func (s Steps) expectDetails(ctx context.Context, name, app string, table *godog.Table) error {
+	expected := map[string]string{}
+	for _, r := range table.Rows {
+		if len(r.Cells) != 2 {
+			return fmt.Errorf("a row of details must have a name and a value, not %d cells", len(r.Cells))
+		}
+		expected[r.Cells[0].Value] = strings.ReplaceAll(r.Cells[1].Value, "<namespace>", s.Namespace)
+	}
+	return harness.Eventually(func(g Gomega) {
+		components := s.latest(ctx, g, app).Status.Components
+		i := slices.IndexFunc(components, func(c component) bool { return c.Name == name })
+		g.Expect(i).NotTo(Equal(-1), "component %s of the Application %s", name, app)
+		g.Expect(components[i].Details).To(Equal(expected), "details of the component %s of the Application %s", name, app)
 	})
 }
 

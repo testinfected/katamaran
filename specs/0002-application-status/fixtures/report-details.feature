@@ -4,7 +4,6 @@ Feature: Report the details of components
   when it has ports, the address of its Service inside the cluster.
   `<namespace>` stands for the namespace of the scenario.
 
-  @wip
   Scenario: Components report their replicas, and a server its address
     When the application developer applies the Application "shop" with the components:
       | name   | type      | image      | replicas | port |

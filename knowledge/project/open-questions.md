@@ -3,7 +3,7 @@ type: Fact
 title: Open questions
 description: "Questions about Kogg's purpose, scope, API, implementation and delivery that are not settled yet."
 tags: [project, questions]
-generated: { by: agent/mcp, at: "2026-12-16T00:02:01Z" }
+generated: { by: agent/mcp, at: "2026-12-17T04:59:17Z" }
 status: draft
 ---
 
@@ -80,6 +80,15 @@ Resources are written with server-side apply
 Applications are validated by the CRD schema until definitions exist
 ([ADR-0008](../decisions/0008-validate-with-the-crd-schema.md)), and the image
 is built with `ko` ([ADR-0009](../decisions/0009-images-with-ko-and-podman.md)).
+
+1. **Cluster domain:** the address a component reports in its details
+   ends in `cluster.local` (spec `0002-application-status`), which is
+   wrong on a cluster set up with another domain. Kubernetes doesn't
+   expose the domain through its API. The proposal is to take it from a
+   flag of the manager first, then from the search list of the manager's
+   own `/etc/resolv.conf`, as Knative does, and to fall back to
+   `cluster.local`. The manager would learn it once at startup. The choice
+   would be an ADR.
 
 ## Command line
 

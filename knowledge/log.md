@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 
+* **Update** [2026-12-17T05:22:34Z]: Updated concept `conventions/repository.md`. — Go 1.27 generic methods: on concrete types only, accepted by golangci-lint and gopls.
 * **Update** [2026-12-17T04:59:17Z]: Updated concept `project/open-questions.md`. — Open question on the cluster domain of component addresses: flag, then detection, then cluster.local.
 * **Update** [2026-12-17T04:49:24Z]: Updated concept `conventions/test-driven-steps.md`. — Show each failed assertion as the test runner prints it, not a one-line summary.
 

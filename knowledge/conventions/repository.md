@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/mcp, at: "2026-12-15T04:01:53Z" }
+generated: { by: agent/mcp, at: "2026-12-17T05:22:34Z" }
 status: stable
 ---
 
@@ -51,6 +51,11 @@ Struct literals set promoted fields directly, as Go 1.27 allows, without
 naming the embedded type: `core.Namespace{Name: "demo"}` rather than
 `core.Namespace{ObjectMeta: meta.ObjectMeta{Name: "demo"}}`. No linter checks
 it.
+
+Methods can have type parameters of their own, as Go 1.27 allows, such as
+`func (m Maker[T]) With[V any](p *Property[T, V], v V) Maker[T]`. Only
+methods of concrete types: an interface can't declare one. `golangci-lint`
+and gopls accept them.
 
 ## Tools
 

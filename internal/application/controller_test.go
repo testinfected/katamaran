@@ -15,7 +15,6 @@ import (
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
-	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
@@ -121,7 +120,7 @@ func TestComponentBecomesADeploymentOwnedByTheApplication(t *testing.T) {
 	g := NewWithT(t)
 	ns := newNamespace(t)
 	web := component("web", "nginx:1.27")
-	web.Properties.Replicas = ptr.To[int32](2)
+	web.Properties.Replicas = new(int32(2))
 	app := shop(ns, web)
 	g.Expect(k8s.Create(t.Context(), app)).To(Succeed())
 

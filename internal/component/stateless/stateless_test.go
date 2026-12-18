@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	. "github.com/onsi/gomega"
-	"k8s.io/utils/ptr"
 
 	"github.com/testinfected/kogg/api/v1alpha1"
 	"github.com/testinfected/kogg/internal/component/stateless"
@@ -33,7 +32,7 @@ func TestDeploymentIsNamedAfterTheComponent(t *testing.T) {
 func TestDeploymentRunsTheImageWithItsReplicas(t *testing.T) {
 	g := NewWithT(t)
 
-	d := stateless.Deployment("shop", "demo", web(ptr.To[int32](2)))
+	d := stateless.Deployment("shop", "demo", web(new(int32(2))))
 
 	g.Expect(d.Spec.Replicas).To(HaveValue(BeEquivalentTo(2)))
 	g.Expect(d.Spec.Template.Spec.Containers).To(HaveExactElements(

@@ -5,7 +5,6 @@ import (
 
 	. "github.com/onsi/gomega"
 	apps "k8s.io/api/apps/v1"
-	"k8s.io/utils/ptr"
 
 	"github.com/testinfected/kogg/api/v1alpha1"
 	"github.com/testinfected/kogg/internal/component/stateless"
@@ -16,7 +15,7 @@ import (
 func deployment(replicas int32, status apps.DeploymentStatus) *apps.Deployment {
 	return &apps.Deployment{
 		Generation: 2,
-		Spec:       apps.DeploymentSpec{Replicas: ptr.To(replicas)},
+		Spec:       apps.DeploymentSpec{Replicas: new(replicas)},
 		Status:     status,
 	}
 }

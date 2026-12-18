@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+* **Update** [2026-12-18T04:34:35Z]: Updated concept `conventions/repository.md`. — How an order of mint reads: That, ThatHas and ThatIs, then And, AndHas and AndIs.
 * **Update** [2026-12-18T01:54:43Z]: Updated concept `conventions/repository.md`. — Pointers with new(expr) rather than ptr.To; test data with internal/mint, dot-imported.
 
 ## 2026-12-17

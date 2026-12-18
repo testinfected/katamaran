@@ -28,8 +28,8 @@ func (f *Facts[T]) Get[V any](a *Attribute[T, V], otherwise V) V {
 	return otherwise
 }
 
-// Has tells whether a value was given to attribute a, even its zero value.
-func (f *Facts[T]) Has[V any](a *Attribute[T, V]) bool {
+// Given tells whether a value was given to attribute a, even its zero value.
+func (f *Facts[T]) Given[V any](a *Attribute[T, V]) bool {
 	_, ok := f.given[a]
 	return ok
 }
@@ -48,9 +48,51 @@ func A[T any](recipe Recipe[T]) Order[T] {
 	return Order[T]{recipe: recipe}
 }
 
-// With returns a new order, which also gives the value of attribute a. Order
-// o is left unchanged, so orders can be shared and branched.
-func (o Order[T]) With[V any](a *Attribute[T, V], value V) Order[T] {
+// The methods of an order read as a sentence about the T: That for an
+// attribute named by a verb, ThatHas for one named by a noun, ThatIs for a
+// state, and And, AndHas and AndIs for the same after the first clause,
+// such as aDeployment.That(wants, 2).AndHas(available, 1). Each returns a
+// new order. Order o is left unchanged, so orders can be shared and
+// branched.
+
+// That returns the order, which also gives the value of attribute a, named
+// by a verb.
+func (o Order[T]) That[V any](a *Attribute[T, V], value V) Order[T] {
+	return o.with(a, value)
+}
+
+// And is That, after the first clause.
+func (o Order[T]) And[V any](a *Attribute[T, V], value V) Order[T] {
+	return o.with(a, value)
+}
+
+// ThatHas returns the order, which also gives the value of attribute a,
+// named by a noun.
+func (o Order[T]) ThatHas[V any](a *Attribute[T, V], value V) Order[T] {
+	return o.with(a, value)
+}
+
+// AndHas is ThatHas, after the first clause.
+func (o Order[T]) AndHas[V any](a *Attribute[T, V], value V) Order[T] {
+	return o.with(a, value)
+}
+
+// State is a named combination of facts about a T, such as a Deployment
+// that is half available.
+type State[T any] func(Order[T]) Order[T]
+
+// ThatIs returns the order, which also gives the facts of state s.
+func (o Order[T]) ThatIs(s State[T]) Order[T] {
+	return s(o)
+}
+
+// AndIs is ThatIs, after the first clause.
+func (o Order[T]) AndIs(s State[T]) Order[T] {
+	return s(o)
+}
+
+// with returns a new order, which also gives the value of attribute a.
+func (o Order[T]) with[V any](a *Attribute[T, V], value V) Order[T] {
 	o.facts = append(slices.Clone(o.facts), func(f *Facts[T]) { f.given[a] = value })
 	return o
 }

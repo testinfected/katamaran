@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/mcp, at: "2026-12-18T01:54:43Z" }
+generated: { by: agent/mcp, at: "2026-12-18T04:34:35Z" }
 status: stable
 ---
 
@@ -62,8 +62,11 @@ allows, such as `new(int32(2))`, rather than with `ptr.To` from
 `k8s.io/utils`.
 
 Tests can make their data with `internal/mint`, imported with a dot like
-Gomega: an order states the facts that matter to the test, such as
-`Mint(aCoin.With(metal, "silver"))`, and a recipe derives the rest.
+Gomega: an order states the facts that matter to the test, and a recipe
+derives the rest. An order reads as a sentence: `That` for an attribute
+named by a verb, `ThatHas` for one named by a noun, `ThatIs` for a state,
+and `And`, `AndHas` and `AndIs` after the first clause, such as
+`Mint(aDeployment.That(wants, 2).AndHas(available, 1))`.
 
 ## Tools
 

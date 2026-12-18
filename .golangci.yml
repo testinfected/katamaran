@@ -23,6 +23,8 @@ linters:
     staticcheck:
       dot-import-whitelist:
         - github.com/onsi/gomega
+        # Test data reads as sentences: Mint(aDeployment.With(wanting, 2))
+        - github.com/testinfected/kogg/internal/mint
   exclusions:
     rules:
       # Tests import Gomega's matchers with a dot, as Gomega intends (ADR-0013)

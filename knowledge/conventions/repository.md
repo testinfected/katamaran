@@ -3,7 +3,7 @@ type: Process
 title: Repository layout and tools
 description: "What each top-level folder of the repository holds, and the tools used to work in it: mise for tool versions, just for tasks, okf, Serena, rumdl and Vale."
 tags: [conventions, repository, tools]
-generated: { by: agent/mcp, at: "2026-12-17T05:22:34Z" }
+generated: { by: agent/mcp, at: "2026-12-18T01:54:43Z" }
 status: stable
 ---
 
@@ -56,6 +56,14 @@ Methods can have type parameters of their own, as Go 1.27 allows, such as
 `func (m Maker[T]) With[V any](p *Property[T, V], v V) Maker[T]`. Only
 methods of concrete types: an interface can't declare one. `golangci-lint`
 and gopls accept them.
+
+A pointer to a value is taken with `new` and an expression, as Go 1.27
+allows, such as `new(int32(2))`, rather than with `ptr.To` from
+`k8s.io/utils`.
+
+Tests can make their data with `internal/mint`, imported with a dot like
+Gomega: an order states the facts that matter to the test, such as
+`Mint(aCoin.With(metal, "silver"))`, and a recipe derives the rest.
 
 ## Tools
 

@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-18
+
+* **Update** [2026-12-18T01:54:43Z]: Updated concept `conventions/repository.md`. — Pointers with new(expr) rather than ptr.To; test data with internal/mint, dot-imported.
+
 ## 2026-12-17
 
 * **Update** [2026-12-17T05:22:34Z]: Updated concept `conventions/repository.md`. — Go 1.27 generic methods: on concrete types only, accepted by golangci-lint and gopls.

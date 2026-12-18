@@ -8,33 +8,54 @@ import (
 
 	"github.com/testinfected/kogg/api/v1alpha1"
 	"github.com/testinfected/kogg/internal/component/stateless"
+	. "github.com/testinfected/kogg/internal/mint"
 )
 
-// deployment returns a Deployment at generation 2 that asks for replicas,
-// with the status its controller wrote.
-func deployment(replicas int32, status apps.DeploymentStatus) *apps.Deployment {
-	return &apps.Deployment{
-		Generation: 2,
-		Spec:       apps.DeploymentSpec{Replicas: new(replicas)},
-		Status:     status,
-	}
+// What a test can say about a Deployment.
+var (
+	// wants is the number of replicas the Deployment asks for.
+	wants = NewAttribute[*apps.Deployment, int32]()
+	// available is the number of its replicas that are available.
+	available = NewAttribute[*apps.Deployment, int32]()
+	// namespace is the namespace of the Deployment.
+	namespace = NewAttribute[*apps.Deployment, string]()
+	// generation is the generation of the Deployment's spec.
+	generation = NewAttribute[*apps.Deployment, int64]()
+	// observedGeneration is the generation its controller last saw.
+	observedGeneration = NewAttribute[*apps.Deployment, int64]()
+	// oldPods is the number of pods left of an older template.
+	oldPods = NewAttribute[*apps.Deployment, int32]()
+)
+
+// unseen is the state of a Deployment whose latest change its controller
+// hasn't seen yet.
+var unseen State[*apps.Deployment] = func(o Order[*apps.Deployment]) Order[*apps.Deployment] {
+	return o.ThatHas(generation, 2).AndHas(observedGeneration, 1)
 }
 
-// rolledOut is the status of a Deployment at generation 2 whose replicas
-// all run its latest template, available of them.
-func rolledOut(replicas, available int32) apps.DeploymentStatus {
-	return apps.DeploymentStatus{
-		ObservedGeneration: 2,
-		Replicas:           replicas,
-		UpdatedReplicas:    replicas,
-		AvailableReplicas:  available,
+// aDeployment mints a Deployment that has rolled out: its controller saw
+// its latest generation, and every replica it wants is updated and
+// available, unless told otherwise.
+var aDeployment = A(func(f *Facts[*apps.Deployment]) *apps.Deployment {
+	want := f.Get(wants, 1)
+	latest := f.Get(generation, 1)
+	return &apps.Deployment{
+		Namespace:  f.Get(namespace, "default"),
+		Generation: latest,
+		Spec:       apps.DeploymentSpec{Replicas: new(want)},
+		Status: apps.DeploymentStatus{
+			ObservedGeneration: f.Get(observedGeneration, latest),
+			Replicas:           want + f.Get(oldPods, 0),
+			UpdatedReplicas:    want,
+			AvailableReplicas:  f.Get(available, want),
+		},
 	}
-}
+})
 
 func TestStatusIsNamedAfterTheComponent(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 2)))
+	status := stateless.Status(web(nil), Mint(aDeployment))
 
 	g.Expect(status.Name).To(Equal("web"))
 }
@@ -42,7 +63,7 @@ func TestStatusIsNamedAfterTheComponent(t *testing.T) {
 func TestComponentIsReadyWhenEveryReplicaIsUpdatedAndAvailable(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 2)))
+	status := stateless.Status(web(nil), Mint(aDeployment))
 
 	g.Expect(status.Ready).To(BeTrue())
 }
@@ -50,7 +71,7 @@ func TestComponentIsReadyWhenEveryReplicaIsUpdatedAndAvailable(t *testing.T) {
 func TestComponentIsNotReadyWhileSomeReplicasAreUnavailable(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
+	status := stateless.Status(web(nil), Mint(aDeployment.That(wants, 2).AndHas(available, 1)))
 
 	g.Expect(status.Ready).To(BeFalse())
 }
@@ -58,7 +79,7 @@ func TestComponentIsNotReadyWhileSomeReplicasAreUnavailable(t *testing.T) {
 func TestComponentNotReadySaysHowManyOfItsReplicasAreReady(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
+	status := stateless.Status(web(nil), Mint(aDeployment.That(wants, 2).AndHas(available, 1)))
 
 	g.Expect(status.Message).To(Equal("1 of 2 replicas ready"))
 }
@@ -66,17 +87,14 @@ func TestComponentNotReadySaysHowManyOfItsReplicasAreReady(t *testing.T) {
 func TestComponentReportsItsReplicasAsAvailableOverDesired(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 1)))
+	status := stateless.Status(web(nil), Mint(aDeployment.That(wants, 2).AndHas(available, 1)))
 
 	g.Expect(status.Details).To(HaveKeyWithValue("replicas", "1/2"))
 }
 
 func TestExposedComponentReportsTheAddressOfItsService(t *testing.T) {
 	g := NewWithT(t)
-	d := deployment(1, rolledOut(1, 1))
-	d.Namespace = "demo"
-
-	status := stateless.Status(api(v1alpha1.Port{Port: 8080}), d)
+	status := stateless.Status(api(v1alpha1.Port{Port: 8080}), Mint(aDeployment.ThatHas(namespace, "demo")))
 
 	g.Expect(status.Details).To(HaveKeyWithValue("address", "api.demo.svc.cluster.local"))
 }
@@ -84,7 +102,7 @@ func TestExposedComponentReportsTheAddressOfItsService(t *testing.T) {
 func TestComponentWithoutPortsReportsNoAddress(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(1, rolledOut(1, 1)))
+	status := stateless.Status(web(nil), Mint(aDeployment))
 
 	g.Expect(status.Details).NotTo(HaveKey("address"))
 }
@@ -92,27 +110,21 @@ func TestComponentWithoutPortsReportsNoAddress(t *testing.T) {
 func TestComponentReadyHasNoMessage(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(2, rolledOut(2, 2)))
+	status := stateless.Status(web(nil), Mint(aDeployment))
 
 	g.Expect(status.Message).To(BeEmpty())
 }
 
 func TestComponentIsNotReadyBeforeTheDeploymentControllerSawTheLatestGeneration(t *testing.T) {
 	g := NewWithT(t)
-	previous := rolledOut(2, 2)
-	previous.ObservedGeneration = 1
-
-	status := stateless.Status(web(nil), deployment(2, previous))
+	status := stateless.Status(web(nil), Mint(aDeployment.ThatIs(unseen)))
 
 	g.Expect(status.Ready).To(BeFalse())
 }
 
 func TestComponentIsNotReadyWhilePodsOfAnOlderTemplateRemain(t *testing.T) {
 	g := NewWithT(t)
-	rollingOut := rolledOut(2, 2)
-	rollingOut.Replicas = 3
-
-	status := stateless.Status(web(nil), deployment(2, rollingOut))
+	status := stateless.Status(web(nil), Mint(aDeployment.That(wants, 2).AndHas(oldPods, 1)))
 
 	g.Expect(status.Ready).To(BeFalse())
 }
@@ -120,7 +132,7 @@ func TestComponentIsNotReadyWhilePodsOfAnOlderTemplateRemain(t *testing.T) {
 func TestComponentScaledToZeroIsReadyOnceItsPodsAreGone(t *testing.T) {
 	g := NewWithT(t)
 
-	status := stateless.Status(web(nil), deployment(0, rolledOut(0, 0)))
+	status := stateless.Status(web(nil), Mint(aDeployment.That(wants, 0)))
 
 	g.Expect(status.Ready).To(BeTrue())
 }
